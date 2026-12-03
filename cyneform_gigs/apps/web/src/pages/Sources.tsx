@@ -2,26 +2,13 @@ import type { RunDetail, RunItem, SourceItem } from "@cyneform/types";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { LiveRuns } from "../components/LiveRuns";
+import { StatusPill } from "../components/StatusPill";
 import { SourceForm } from "../components/sources/SourceForm";
 import { Alert, Button, Card } from "../components/ui";
 import { api, messageOf } from "../lib/api";
 import { useAuth } from "../lib/auth";
 
-const tone: Record<string, string> = {
-  healthy: "bg-green-100 text-green-700",
-  degraded: "bg-amber-100 text-amber-700",
-  failed: "bg-red-100 text-red-700",
-  blocked: "bg-red-100 text-red-700",
-  unknown: "bg-slate-100 text-slate-600",
-  success: "bg-green-100 text-green-700",
-  partial: "bg-amber-100 text-amber-700",
-  running: "bg-blue-100 text-blue-700",
-};
-const Pill = ({ v }: { v: string }) => (
-  <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${tone[v] ?? tone.unknown}`}>
-    {v}
-  </span>
-);
+const Pill = ({ v }: { v: string }) => <StatusPill value={v} />;
 const when = (d: string | null) => (d ? new Date(d).toLocaleString("en-KE") : "—");
 
 export function Sources() {
@@ -64,7 +51,7 @@ export function Sources() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold">Lead sources</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-muted-foreground">
             Sites the hunter reads for gigs. Only add sites whose terms allow it.
           </p>
         </div>
@@ -92,7 +79,7 @@ export function Sources() {
 
       <Card className="mt-6 overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="text-xs text-slate-500">
+          <thead className="text-xs text-muted-foreground">
             <tr>
               <th className="py-2">Source</th>
               <th>Method</th>
@@ -103,15 +90,15 @@ export function Sources() {
               <th />
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-border">
             {sources.data?.map((s) => (
               <tr key={s.id}>
                 <td className="py-2">
                   <span className="font-medium">{s.name}</span>
-                  {!s.enabled && <span className="ml-2 text-xs text-slate-400">disabled</span>}
-                  {s.autoPublish && (
-                    <span className="ml-2 text-xs text-blue-600">auto-publish</span>
+                  {!s.enabled && (
+                    <span className="ml-2 text-xs text-muted-foreground">disabled</span>
                   )}
+                  {s.autoPublish && <span className="ml-2 text-xs text-primary">auto-publish</span>}
                 </td>
                 <td>{s.config.strategy}</td>
                 <td>{s.schedule ?? "manual"}</td>
@@ -124,7 +111,7 @@ export function Sources() {
                   {manage && (
                     <button
                       type="button"
-                      className="text-blue-600 hover:underline"
+                      className="text-primary hover:underline"
                       onClick={() => runNow.mutate(s.id)}
                     >
                       Run now
@@ -133,7 +120,7 @@ export function Sources() {
                   {manage && (
                     <button
                       type="button"
-                      className="text-blue-600 hover:underline"
+                      className="text-primary hover:underline"
                       onClick={() => setEditing(s)}
                     >
                       Edit
@@ -142,7 +129,7 @@ export function Sources() {
                   {manage && (
                     <button
                       type="button"
-                      className="text-red-600 hover:underline"
+                      className="text-destructive hover:underline"
                       onClick={() => window.confirm(`Delete "${s.name}"?`) && remove.mutate(s.id)}
                     >
                       Delete
@@ -153,7 +140,7 @@ export function Sources() {
             ))}
             {sources.data?.length === 0 && (
               <tr>
-                <td colSpan={7} className="py-6 text-center text-slate-500">
+                <td colSpan={7} className="py-6 text-center text-muted-foreground">
                   No sources yet.
                 </td>
               </tr>
@@ -165,7 +152,7 @@ export function Sources() {
       <Card className="mt-6 overflow-x-auto">
         <h2 className="font-semibold">Run history</h2>
         <table className="mt-3 w-full text-left text-sm">
-          <thead className="text-xs text-slate-500">
+          <thead className="text-xs text-muted-foreground">
             <tr>
               <th className="py-2">Source</th>
               <th>Started</th>
@@ -178,15 +165,16 @@ export function Sources() {
               <th>Errors</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-border">
             {runs.data?.map((r) => (
               <tr
                 key={r.id}
-                className="cursor-pointer hover:bg-slate-50"
+                className="cursor-pointer hover:bg-muted/60"
                 onClick={() => setOpenRun(openRun === r.id ? null : r.id)}
               >
                 <td className="py-2">
-                  {r.sourceName ?? "—"} <span className="text-xs text-slate-400">{r.trigger}</span>
+                  {r.sourceName ?? "—"}{" "}
+                  <span className="text-xs text-muted-foreground">{r.trigger}</span>
                 </td>
                 <td>{when(r.startedAt)}</td>
                 <td>
@@ -203,14 +191,14 @@ export function Sources() {
           </tbody>
         </table>
         {openRun && detail.data && (
-          <ul className="mt-3 space-y-1 border-t border-slate-100 pt-3 text-xs text-red-600">
+          <ul className="mt-3 space-y-1 border-t border-border pt-3 text-xs text-destructive">
             {detail.data.errors.map((e) => (
               <li key={e.stage + e.message + e.url}>
                 {e.stage}: {e.message} {e.url && `(${e.url})`}
               </li>
             ))}
             {detail.data.errors.length === 0 && (
-              <li className="text-slate-500">No errors in this run.</li>
+              <li className="text-muted-foreground">No errors in this run.</li>
             )}
           </ul>
         )}

@@ -87,7 +87,7 @@ export function OutreachModal({ gig, onClose }: { gig: GigItem; onClose: () => v
               maxLength={1000}
               onChange={(e) => setNotes(e.target.value)}
               rows={3}
-              className="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1 w-full rounded border border-input px-3 py-2 text-sm"
             />
           </label>
           {(error || send.error) && <Alert tone="error">{error ?? messageOf(send.error)}</Alert>}

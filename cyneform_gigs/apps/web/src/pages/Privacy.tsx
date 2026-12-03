@@ -61,7 +61,7 @@ export function Privacy() {
       {msg && <Alert tone={msg.tone}>{msg.text}</Alert>}
       <Card>
         <h2 className="font-semibold">What we hold</h2>
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="mt-2 text-sm text-foreground/80">
           We keep your profile, points, CRM entries, deals and compensation, weekly reports,
           training views, meeting attendance and notifications. Under the Kenya Data Protection Act
           you may ask to see, correct, restrict, move or erase your personal data. Some financial
@@ -69,13 +69,13 @@ export function Privacy() {
         </p>
         <div className="mt-3">
           <Button onClick={download}>Download all my data (JSON)</Button>
-          <span className="ml-2 text-xs text-slate-500">Once an hour</span>
+          <span className="ml-2 text-xs text-muted-foreground">Once an hour</span>
         </div>
       </Card>
       <Card>
         <h2 className="font-semibold">Make a request</h2>
         <form onSubmit={onSubmit} className="mt-3 space-y-3 text-sm">
-          <select name="type" className="w-full rounded border border-slate-300 px-3 py-2">
+          <select name="type" className="w-full rounded border border-input px-3 py-2">
             {DATA_REQUEST_TYPES.map((t) => (
               <option key={t} value={t}>
                 {label[t]}
@@ -89,7 +89,7 @@ export function Privacy() {
             maxLength={2000}
             rows={3}
             placeholder="Tell us what you need"
-            className="w-full rounded border border-slate-300 px-3 py-2"
+            className="w-full rounded border border-input px-3 py-2"
           />
           <Button type="submit" disabled={create.isPending}>
             Send request
@@ -98,7 +98,7 @@ export function Privacy() {
       </Card>
       <Card>
         <h2 className="font-semibold">My requests</h2>
-        <ul className="mt-2 divide-y divide-slate-100 text-sm">
+        <ul className="mt-2 divide-y divide-border text-sm">
           {list.data?.map((r) => (
             <li key={r.id} className="py-2">
               <div className="flex justify-between">
@@ -106,15 +106,17 @@ export function Privacy() {
                   <b className="capitalize">{r.type}</b>{" "}
                   <Badge value={r.status.replace("_", " ")} />
                 </span>
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-muted-foreground">
                   Due {new Date(r.dueAt).toLocaleDateString("en-KE")}
                 </span>
               </div>
-              <p className="text-slate-600">{r.details}</p>
-              {r.response && <p className="mt-1 rounded bg-slate-50 p-2">Response: {r.response}</p>}
+              <p className="text-foreground/80">{r.details}</p>
+              {r.response && <p className="mt-1 rounded bg-muted/40 p-2">Response: {r.response}</p>}
             </li>
           ))}
-          {list.data?.length === 0 && <li className="py-3 text-slate-500">No requests yet.</li>}
+          {list.data?.length === 0 && (
+            <li className="py-3 text-muted-foreground">No requests yet.</li>
+          )}
         </ul>
       </Card>
     </div>

@@ -39,15 +39,15 @@ export function Compensation() {
 
   if (!s)
     return (
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-muted-foreground">
         {summary.isError ? messageOf(summary.error) : "Loading..."}
       </p>
     );
   const stat = (label: string, value: string, note?: string) => (
     <Card>
-      <p className="text-sm text-slate-500">{label}</p>
+      <p className="text-sm text-muted-foreground">{label}</p>
       <p className="text-xl font-semibold">{value}</p>
-      {note && <p className="text-xs text-slate-500">{note}</p>}
+      {note && <p className="text-xs text-muted-foreground">{note}</p>}
     </Card>
   );
 
@@ -75,7 +75,7 @@ export function Compensation() {
 
       <Card>
         <h2 className="font-semibold">Deals</h2>
-        <ul className="mt-3 divide-y divide-slate-100 text-sm">
+        <ul className="mt-3 divide-y divide-border text-sm">
           {deals.data?.items.map((d) => (
             <li key={d.id} className="py-2">
               <button
@@ -85,7 +85,7 @@ export function Compensation() {
               >
                 <span>
                   <b>{d.dealName}</b>
-                  <span className="block text-xs text-slate-500">
+                  <span className="block text-xs text-muted-foreground">
                     {day(d.closedAt)} · project {k(d.dealValue)}
                   </span>
                 </span>
@@ -99,7 +99,7 @@ export function Compensation() {
             </li>
           ))}
           {deals.data?.items.length === 0 && (
-            <li className="py-6 text-center text-slate-500">No closed deals yet.</li>
+            <li className="py-6 text-center text-muted-foreground">No closed deals yet.</li>
           )}
         </ul>
         <div className="mt-3 flex items-center gap-2 text-sm">
@@ -117,12 +117,12 @@ export function Compensation() {
 
       <Card>
         <h2 className="font-semibold">Rollover</h2>
-        <ul className="mt-3 divide-y divide-slate-100 text-sm">
+        <ul className="mt-3 divide-y divide-border text-sm">
           {rollover.data?.map((r) => (
             <li key={r.id} className="flex items-center justify-between py-2">
               <span>
                 {k(r.rolloverAmount)}{" "}
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-muted-foreground">
                   from {day(r.createdAt)}, expires {day(r.expiresAt)}
                 </span>
               </span>
@@ -132,7 +132,9 @@ export function Compensation() {
               </span>
             </li>
           ))}
-          {rollover.data?.length === 0 && <li className="py-4 text-slate-500">No rollover.</li>}
+          {rollover.data?.length === 0 && (
+            <li className="py-4 text-muted-foreground">No rollover.</li>
+          )}
         </ul>
       </Card>
 
@@ -140,7 +142,7 @@ export function Compensation() {
       {structure.data && (
         <Card>
           <h2 className="font-semibold">How it works</h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-muted-foreground">
             Commission rate by your revenue this month. A point is worth{" "}
             {k(structure.data.kesPerPoint)}. Rollover lasts {structure.data.rolloverDays} days.
           </p>

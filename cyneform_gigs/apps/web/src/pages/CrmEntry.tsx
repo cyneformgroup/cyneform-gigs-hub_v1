@@ -17,8 +17,8 @@ import { Alert, Badge, Button, Card } from "../components/ui";
 import { api, messageOf } from "../lib/api";
 import { useAuth } from "../lib/auth";
 
-const input = "mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm";
-const bad = "border-red-500";
+const input = "mt-1 w-full rounded border border-input px-3 py-2 text-sm";
+const bad = "border-destructive";
 const list = (s: string) =>
   s
     .split(/[\n,]/)
@@ -98,14 +98,16 @@ export function CrmEntry() {
 
   if (!q.data)
     return (
-      <p className="text-sm text-slate-500">{q.isError ? messageOf(q.error) : "Loading..."}</p>
+      <p className="text-sm text-muted-foreground">
+        {q.isError ? messageOf(q.error) : "Loading..."}
+      </p>
     );
   const e = q.data;
   const closed = !!(e.wonAt || e.lostAt);
   const editable = e.mine && !closed;
   const shown = Object.keys(errors).length ? errors : {};
   const hint = (k: string) =>
-    shown[k] ? <p className="mt-1 text-xs text-red-600">{shown[k]}</p> : null;
+    shown[k] ? <p className="mt-1 text-xs text-destructive">{shown[k]}</p> : null;
 
   function onSave(ev: FormEvent<HTMLFormElement>) {
     ev.preventDefault();
@@ -161,11 +163,11 @@ export function CrmEntry() {
   return (
     <div className="space-y-6">
       <div>
-        <Link to="/crm" className="text-sm text-blue-600 hover:underline">
+        <Link to="/crm" className="text-sm text-primary hover:underline">
           Back to CRM
         </Link>
         <h1 className="mt-1 text-xl font-semibold">{e.clientName}</h1>
-        <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-500">
+        <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           {e.statuses.map((s) => (
             <Badge key={s} value={STATUS_LABELS[s as keyof typeof STATUS_LABELS] ?? s} />
           ))}
@@ -189,7 +191,7 @@ export function CrmEntry() {
 
       <Card>
         <h2 className="font-semibold">Details</h2>
-        {e.description && <p className="mt-1 text-sm text-slate-600">{e.description}</p>}
+        {e.description && <p className="mt-1 text-sm text-foreground/80">{e.description}</p>}
         <form
           key={e.statuses.join() + e.files.length + (e.decisionMakerName ?? "")}
           onSubmit={onSave}
@@ -237,7 +239,7 @@ export function CrmEntry() {
               {hint("jobTitle")}
             </label>
           </div>
-          <fieldset className={`rounded border p-3 ${shown.contacts ? bad : "border-slate-200"}`}>
+          <fieldset className={`rounded border p-3 ${shown.contacts ? bad : "border-border"}`}>
             <legend className="px-1 text-sm font-medium">Contacts</legend>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block text-sm">
@@ -284,7 +286,7 @@ export function CrmEntry() {
             </div>
             {hint("contacts")}
           </fieldset>
-          <fieldset className={`rounded border p-3 ${shown.channels ? bad : "border-slate-200"}`}>
+          <fieldset className={`rounded border p-3 ${shown.channels ? bad : "border-border"}`}>
             <legend className="px-1 text-sm font-medium">Outreach channels</legend>
             <div className="flex flex-wrap gap-4">
               {OUTREACH_CHANNELS.map((c) => (
@@ -349,21 +351,21 @@ export function CrmEntry() {
 
       <Card>
         <h2 className="font-semibold">Evidence</h2>
-        <p className="text-xs text-slate-500">JPG, PNG or PDF, up to 10 MB each.</p>
-        {shown.evidence && <p className="mt-1 text-xs text-red-600">{shown.evidence}</p>}
-        <ul className="mt-3 divide-y divide-slate-100 text-sm">
+        <p className="text-xs text-muted-foreground">JPG, PNG or PDF, up to 10 MB each.</p>
+        {shown.evidence && <p className="mt-1 text-xs text-destructive">{shown.evidence}</p>}
+        <ul className="mt-3 divide-y divide-border text-sm">
           {e.files.map((f) => (
             <li key={f.id} className="flex items-center justify-between gap-2 py-2">
               <span>
                 {f.name}{" "}
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-muted-foreground">
                   ({Math.round(f.size / 1024)} KB, {dt(f.createdAt)})
                 </span>
               </span>
               <span className="flex gap-3">
                 <button
                   type="button"
-                  className="text-blue-600 hover:underline"
+                  className="text-primary hover:underline"
                   onClick={() => download(f.id, f.name)}
                 >
                   Download
@@ -371,7 +373,7 @@ export function CrmEntry() {
                 {editable && (
                   <button
                     type="button"
-                    className="text-red-600 hover:underline"
+                    className="text-destructive hover:underline"
                     onClick={() => window.confirm("Remove this file?") && remove.mutate(f.id)}
                   >
                     Remove
@@ -381,7 +383,7 @@ export function CrmEntry() {
             </li>
           ))}
           {e.files.length === 0 && (
-            <li className="py-3 text-slate-500">No evidence uploaded yet.</li>
+            <li className="py-3 text-muted-foreground">No evidence uploaded yet.</li>
           )}
         </ul>
         {editable && (
@@ -397,14 +399,16 @@ export function CrmEntry() {
                 if (fileRef.current) fileRef.current.value = "";
               }}
             />
-            {upload.isPending && <span className="ml-2 text-sm text-slate-500">Uploading...</span>}
+            {upload.isPending && (
+              <span className="ml-2 text-sm text-muted-foreground">Uploading...</span>
+            )}
           </div>
         )}
       </Card>
 
       <Card>
         <h2 className="font-semibold">Progress</h2>
-        <ul className="mt-2 text-sm text-slate-600">
+        <ul className="mt-2 text-sm text-foreground/80">
           <li>Follow-up 1: {dt(e.followup1Date)}</li>
           <li>Follow-up 2: {dt(e.followup2Date)}</li>
           <li>Follow-up 3: {dt(e.followup3Date)}</li>
@@ -446,7 +450,7 @@ export function CrmEntry() {
             Closed {e.wonAt ? `as won on ${dt(e.wonAt)}` : `as lost on ${dt(e.lostAt)}`}.
           </p>
         )}
-        <p className="mt-3 text-xs text-slate-500">
+        <p className="mt-3 text-xs text-muted-foreground">
           Cal.com booking link: add <code>?metadata[crmEntryId]={e.id}</code> so the booking
           attaches to this entry.
         </p>
@@ -460,7 +464,7 @@ export function CrmEntry() {
       {can("crm.flag") && !e.flaggedGenericAt && (
         <Card>
           <h2 className="font-semibold">Admin: quality check</h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-muted-foreground">
             If this outreach was a duplicate, a generic template or copy-paste, flag it. The layered
             quality points for this gig are voided.
           </p>

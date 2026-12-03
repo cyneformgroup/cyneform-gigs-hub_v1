@@ -3,6 +3,9 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 import { Fragment, useState } from "react";
 import { Countdown, useMyClaims } from "../components/ClaimBlock";
 import { OutreachModal } from "../components/OutreachModal";
+import { PageHeader } from "../components/PageHeader";
+import { ConfirmDialog } from "../components/PromptDialog";
+import { StatusPill } from "../components/StatusPill";
 import { Alert, Button, Card } from "../components/ui";
 import { api, messageOf } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -14,7 +17,8 @@ const TABS = [
   ["outreach_sent", "Outreach sent"],
   ["rejected", "Rejected"],
 ] as const;
-const input = "rounded-md border border-slate-300 px-3 py-2 text-sm";
+const input =
+  "h-9 rounded-lg border border-input bg-muted/40 px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none";
 const money = (g: GigItem) =>
   g.budget != null ? `${g.currency ?? ""} ${g.budget.toLocaleString()}`.trim() : "—";
 
@@ -33,6 +37,7 @@ export function Gigs() {
   const [reason, setReason] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [outreachFor, setOutreachFor] = useState<GigItem | null>(null);
+  const [releaseFor, setReleaseFor] = useState<GigItem | null>(null);
 
   const myClaims = useMyClaims();
   const hasClaim = (myClaims.data?.length ?? 0) > 0;
@@ -92,16 +97,18 @@ export function Gigs() {
     review.mutate({ ids: [...picked], action, reason: reason || undefined });
   const reviewable = status === "pending_review" || status === "new" || status === "rejected";
   const error = claim.error ?? release.error ?? review.error;
-  const cols = (reviewer ? 7 : 5) + 1;
+  const cols = reviewer ? 9 : 7;
 
   return (
-    <div>
-      <h1 className="text-xl font-semibold">{reviewer ? "Gigs" : "Available gigs"}</h1>
-      <p className="mt-1 text-sm text-slate-500">
-        {reviewer
-          ? "Review what the hunter found. Approving publishes gigs and notifies admins and BDPs."
-          : "Claim a gig, then send your outreach before the timer ends."}
-      </p>
+    <div className="space-y-4">
+      <PageHeader
+        title={reviewer ? "Gigs" : "Available gigs"}
+        description={
+          reviewer
+            ? "Review what the hunter found. Approving publishes gigs and notifies admins and BDPs."
+            : "Claim a gig, then send your outreach before the timer ends."
+        }
+      />
 
       {reviewer && (
         <div className="mt-4 flex flex-wrap gap-2">
@@ -114,7 +121,12 @@ export function Gigs() {
                 setPage(1);
                 setPicked(new Set());
               }}
-              className={`rounded-md px-3 py-1.5 text-sm ${status === key ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700"}`}
+              aria-pressed={status === key}
+              className={`min-h-9 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring ${
+                status === key
+                  ? "border-primary/30 bg-accent text-accent-foreground"
+                  : "border-border bg-card text-muted-foreground hover:bg-muted/60"
+              }`}
             >
               {label} ({gigs.data?.counts[key] ?? 0})
             </button>
@@ -123,7 +135,7 @@ export function Gigs() {
       )}
 
       <form
-        className="mt-4 flex gap-2"
+        className="flex flex-wrap gap-2"
         onSubmit={(e) => {
           e.preventDefault();
           setQ(search);
@@ -131,7 +143,8 @@ export function Gigs() {
         }}
       >
         <input
-          className={`${input} w-64`}
+          className={`${input} w-full max-w-sm`}
+          aria-label="Search gigs"
           placeholder="Search title or venue"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -142,6 +155,7 @@ export function Gigs() {
       <div className="mt-4 space-y-2 empty:hidden">
         {msg && !error && <Alert tone="success">{msg}</Alert>}
         {error && <Alert tone="error">{messageOf(error)}</Alert>}
+        {gigs.error && <Alert tone="error">{messageOf(gigs.error)}</Alert>}
       </div>
 
       {reviewer && reviewable && picked.size > 0 && (
@@ -172,12 +186,12 @@ export function Gigs() {
         </Card>
       )}
 
-      <Card className="mt-4 overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="text-xs text-slate-500">
+      <Card className="overflow-x-auto p-0">
+        <table className="w-full min-w-[900px] text-left text-sm">
+          <thead className="sticky top-0 z-10 bg-card text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
             <tr>
               {reviewer && (
-                <th className="w-8 py-2">
+                <th scope="col" className="w-12 px-4 py-3">
                   {reviewable && (
                     <input
                       type="checkbox"
@@ -190,21 +204,42 @@ export function Gigs() {
                   )}
                 </th>
               )}
-              <th className="py-2">Gig</th>
-              <th>Date</th>
-              <th>Venue</th>
-              <th>Category</th>
-              <th>Budget</th>
-              {reviewer && <th>Source</th>}
-              <th />
+              <th scope="col" className="px-4 py-3">
+                Gig
+              </th>
+              <th scope="col" className="px-4 py-3">
+                Status
+              </th>
+              <th scope="col" className="px-4 py-3">
+                Date
+              </th>
+              <th scope="col" className="px-4 py-3">
+                Venue
+              </th>
+              <th scope="col" className="px-4 py-3">
+                Category
+              </th>
+              <th scope="col" className="px-4 py-3 text-right">
+                Budget
+              </th>
+              {reviewer && (
+                <th scope="col" className="px-4 py-3">
+                  Source
+                </th>
+              )}
+              <th scope="col" className="px-4 py-3 text-right">
+                Actions
+              </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-border">
             {items.map((g) => (
               <Fragment key={g.id}>
-                <tr className={`align-top ${g.claimedByMe ? "bg-blue-50" : "hover:bg-slate-50"}`}>
+                <tr
+                  className={`align-top transition-colors hover:bg-muted/60 ${g.claimedByMe ? "bg-accent/50" : ""}`}
+                >
                   {reviewer && (
-                    <td className="py-2">
+                    <td className="px-4 py-3">
                       {reviewable && (
                         <input
                           type="checkbox"
@@ -215,26 +250,32 @@ export function Gigs() {
                       )}
                     </td>
                   )}
-                  <td className="py-2">
+                  <td className="px-4 py-3">
                     <button
                       type="button"
-                      className="text-left font-medium text-blue-700 hover:underline"
+                      className="text-left font-medium text-primary hover:underline focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring"
+                      aria-expanded={open === g.id}
                       onClick={() => setOpen(open === g.id ? null : g.id)}
                     >
                       {g.title}
                     </button>
                   </td>
-                  <td className="whitespace-nowrap">
+                  <td className="px-4 py-3">
+                    <StatusPill value={g.status} />
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-foreground/90">
                     {new Date(g.startsAt).toLocaleString("en-KE", {
                       dateStyle: "medium",
                       timeStyle: "short",
                     })}
                   </td>
-                  <td>{g.venue ?? "—"}</td>
-                  <td>{g.category ?? "—"}</td>
-                  <td>{money(g)}</td>
-                  {reviewer && <td>{g.sourceName ?? "—"}</td>}
-                  <td className="space-x-2 whitespace-nowrap text-right">
+                  <td className="px-4 py-3 text-foreground/90">{g.venue ?? "—"}</td>
+                  <td className="px-4 py-3 text-foreground/90">{g.category ?? "—"}</td>
+                  <td className="px-4 py-3 text-right tabular-nums">{money(g)}</td>
+                  {reviewer && (
+                    <td className="px-4 py-3 text-foreground/90">{g.sourceName ?? "—"}</td>
+                  )}
+                  <td className="space-x-2 whitespace-nowrap px-4 py-3 text-right">
                     {canClaim && g.status === "new" && (
                       <Button
                         disabled={claim.isPending || hasClaim}
@@ -246,7 +287,7 @@ export function Gigs() {
                     )}
                     {g.status === "claimed" && g.claimExpiresAt && (
                       <>
-                        <span className="text-xs text-slate-500">
+                        <span className="text-xs text-muted-foreground">
                           <Countdown to={g.claimExpiresAt} />
                         </span>
                         {g.claimedByMe && (
@@ -255,11 +296,8 @@ export function Gigs() {
                         {(g.claimedByMe || canAssign) && (
                           <button
                             type="button"
-                            className="text-red-600 hover:underline"
-                            onClick={() =>
-                              window.confirm("Release this lead back to the pool?") &&
-                              release.mutate(g.id)
-                            }
+                            className="min-h-9 rounded-lg px-2 text-sm text-destructive hover:bg-destructive/10 hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                            onClick={() => setReleaseFor(g)}
                           >
                             Release
                           </button>
@@ -269,8 +307,8 @@ export function Gigs() {
                   </td>
                 </tr>
                 {open === g.id && (
-                  <tr className="bg-slate-50">
-                    <td colSpan={cols} className="space-y-2 px-4 py-3 text-xs text-slate-700">
+                  <tr className="bg-muted/40">
+                    <td colSpan={cols} className="space-y-2 px-4 py-4 text-sm text-foreground/90">
                       {g.description && <p className="whitespace-pre-line">{g.description}</p>}
                       <p>
                         {[...g.contacts.emails, ...g.contacts.phones, ...g.contacts.handles].join(
@@ -280,7 +318,7 @@ export function Gigs() {
                       {g.contacts.websites.length > 0 && <p>{g.contacts.websites.join(" · ")}</p>}
                       <p>
                         <a
-                          className="text-blue-600 hover:underline"
+                          className="text-primary hover:underline"
                           href={g.eventUrl}
                           target="_blank"
                           rel="noopener noreferrer"
@@ -288,7 +326,7 @@ export function Gigs() {
                           Original listing
                         </a>
                         {g.rejectReason && (
-                          <span className="ml-3 text-red-600">Rejected: {g.rejectReason}</span>
+                          <span className="ml-3 text-destructive">Rejected: {g.rejectReason}</span>
                         )}
                       </p>
                     </td>
@@ -298,7 +336,7 @@ export function Gigs() {
             ))}
             {items.length === 0 && (
               <tr>
-                <td colSpan={cols} className="py-6 text-center text-slate-500">
+                <td colSpan={cols} className="px-4 py-8 text-center text-muted-foreground">
                   {reviewer
                     ? "Nothing here."
                     : "No gigs are available right now. Please check back soon."}
@@ -307,14 +345,14 @@ export function Gigs() {
             )}
           </tbody>
         </table>
-        <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
-          <span>{gigs.data?.total ?? 0} gig(s)</span>
-          <span className="space-x-2">
+        <div className="flex items-center justify-between border-t border-border px-4 py-3 text-xs text-muted-foreground">
+          <span>{gigs.data?.total ?? 0} gigs</span>
+          <span className="flex items-center gap-2">
             <button
               type="button"
               disabled={page <= 1}
               onClick={() => setPage(page - 1)}
-              className="disabled:opacity-40"
+              className="min-h-9 rounded-lg px-2 hover:bg-muted/60 disabled:opacity-40"
             >
               Prev
             </button>
@@ -325,7 +363,7 @@ export function Gigs() {
               type="button"
               disabled={page >= pages}
               onClick={() => setPage(page + 1)}
-              className="disabled:opacity-40"
+              className="min-h-9 rounded-lg px-2 hover:bg-muted/60 disabled:opacity-40"
             >
               Next
             </button>
@@ -333,6 +371,21 @@ export function Gigs() {
         </div>
       </Card>
       {outreachFor && <OutreachModal gig={outreachFor} onClose={() => setOutreachFor(null)} />}
+      <ConfirmDialog
+        open={releaseFor !== null}
+        onOpenChange={(isOpen) => {
+          if (!isOpen) setReleaseFor(null);
+        }}
+        title="Release this lead?"
+        description="The lead will return to the available pool."
+        confirmLabel="Release lead"
+        destructive
+        pending={release.isPending}
+        onConfirm={() => {
+          if (releaseFor) release.mutate(releaseFor.id);
+          setReleaseFor(null);
+        }}
+      />
     </div>
   );
 }

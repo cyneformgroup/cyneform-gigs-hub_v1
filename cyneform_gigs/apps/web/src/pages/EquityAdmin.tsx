@@ -6,7 +6,7 @@ import { api, messageOf } from "../lib/api";
 import { useAuth } from "../lib/auth";
 
 const k = (n: number) => `${n.toLocaleString("en-KE", { maximumFractionDigits: 2 })} KES`;
-const input = "rounded border border-slate-300 px-2 py-2 text-sm";
+const input = "rounded border border-input px-2 py-2 text-sm";
 export function EquityAdmin() {
   const { can } = useAuth();
   const client = useQueryClient();
@@ -81,19 +81,19 @@ export function EquityAdmin() {
       {message && <Alert tone={message.tone}>{message.text}</Alert>}
       <Card>
         <h2 className="font-semibold">Grants</h2>
-        <ul className="mt-3 divide-y divide-slate-100 text-sm">
+        <ul className="mt-3 divide-y divide-border text-sm">
           {grants.data?.map((g) => (
             <li key={g.id} className="flex flex-wrap justify-between gap-2 py-2">
               <span>
                 <b>{g.ownerName}</b>: {g.percentage}% of appreciation
-                <span className="block text-xs text-slate-500">
+                <span className="block text-xs text-muted-foreground">
                   Cliff {new Date(g.cliffDate).toLocaleDateString("en-KE")} · baseline{" "}
                   {k(g.baselineValuation)}
                 </span>
               </span>
               <span className="text-right">
                 <b>{g.vestedPercent}% vested</b>
-                <span className="block text-xs text-slate-500">
+                <span className="block text-xs text-muted-foreground">
                   {g.nextMilestone
                     ? `Next milestone ${k(g.nextMilestone)}`
                     : "All milestones reached"}
@@ -101,7 +101,9 @@ export function EquityAdmin() {
               </span>
             </li>
           ))}
-          {grants.data?.length === 0 && <li className="py-4 text-slate-500">No grants yet.</li>}
+          {grants.data?.length === 0 && (
+            <li className="py-4 text-muted-foreground">No grants yet.</li>
+          )}
         </ul>
       </Card>
       <Card>
@@ -119,7 +121,7 @@ export function EquityAdmin() {
             {eligibility.data.checks.map((c) => (
               <li key={c.key}>
                 {c.ok ? "Yes" : "No"}: {c.label}{" "}
-                <span className="text-xs text-slate-500">({c.detail})</span>
+                <span className="text-xs text-muted-foreground">({c.detail})</span>
               </li>
             ))}
           </ul>
@@ -148,7 +150,7 @@ export function EquityAdmin() {
           {milestones.data?.map((m) => (
             <li key={m.id}>
               {m.name}: {k(m.valuation)}{" "}
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-muted-foreground">
                 ({new Date(m.reachedAt).toLocaleDateString("en-KE")})
               </span>
             </li>
@@ -174,12 +176,12 @@ export function EquityAdmin() {
       </Card>
       <Card>
         <h2 className="font-semibold">Payouts</h2>
-        <ul className="mt-3 divide-y divide-slate-100 text-sm">
+        <ul className="mt-3 divide-y divide-border text-sm">
           {payouts.data?.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <span>
                 <b>{p.ownerName}</b>: {p.milestoneName}
-                <span className="block text-xs text-slate-500">
+                <span className="block text-xs text-muted-foreground">
                   {p.vestedPercent}% vested at {k(p.valuation)}
                 </span>
               </span>
@@ -199,7 +201,9 @@ export function EquityAdmin() {
               </span>
             </li>
           ))}
-          {payouts.data?.length === 0 && <li className="py-4 text-slate-500">No payouts yet.</li>}
+          {payouts.data?.length === 0 && (
+            <li className="py-4 text-muted-foreground">No payouts yet.</li>
+          )}
         </ul>
       </Card>
     </div>

@@ -53,7 +53,7 @@ export function BonusAdmin() {
   return (
     <div className="space-y-4">
       <h1 className="text-xl font-semibold">Performance bonus</h1>
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-muted-foreground">
         Candidates are checked every Thursday at 8:00 AM. Authorized bonuses are paid from rollover
         after a major invoice clears.
       </p>
@@ -64,7 +64,7 @@ export function BonusAdmin() {
           setStatus(e.target.value);
           setPage(1);
         }}
-        className="rounded border border-slate-300 px-2 py-2 text-sm"
+        className="rounded border border-input px-2 py-2 text-sm"
       >
         <option value="">All statuses</option>
         {BONUS_STATUSES.map((s) => (
@@ -74,18 +74,20 @@ export function BonusAdmin() {
         ))}
       </select>
       <Card>
-        <ul className="divide-y divide-slate-100 text-sm">
+        <ul className="divide-y divide-border text-sm">
           {q.data?.items.map((b) => (
             <li key={b.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
               <span>
                 <b>{b.ownerName ?? "BDP"}</b>: {b.contractsClosed} contracts in the window
-                <span className="block text-xs text-slate-500">
+                <span className="block text-xs text-muted-foreground">
                   Rollover {k(b.rolloverSnapshot)}, up to {k(b.maxPayout)}
                   {b.amount ? `, authorized ${k(b.amount)}` : ""}
                   {b.liquidatedAmount ? `, liquidated ${k(b.liquidatedAmount)}` : ""}
                 </span>
                 {b.decisionNotes && (
-                  <span className="block text-xs text-slate-500">Note: {b.decisionNotes}</span>
+                  <span className="block text-xs text-muted-foreground">
+                    Note: {b.decisionNotes}
+                  </span>
                 )}
               </span>
               <span className="flex flex-wrap items-center gap-2">
@@ -111,7 +113,7 @@ export function BonusAdmin() {
             </li>
           ))}
           {q.data?.items.length === 0 && (
-            <li className="py-6 text-center text-slate-500">Nothing here.</li>
+            <li className="py-6 text-center text-muted-foreground">Nothing here.</li>
           )}
         </ul>
         <div className="mt-3 flex items-center gap-2 text-sm">

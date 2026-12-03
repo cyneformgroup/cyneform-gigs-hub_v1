@@ -50,18 +50,18 @@ function PermissionEditor({ user }: { user: UserDetail }) {
   return (
     <Card className="mt-6">
       <h2 className="font-semibold">Permissions</h2>
-      <p className="mt-1 text-sm text-slate-500">
+      <p className="mt-1 text-sm text-muted-foreground">
         Start from the role's defaults, then grant or deny individual permissions for this person.
       </p>
-      <div className="mt-4 divide-y divide-slate-100">
+      <div className="mt-4 divide-y divide-border">
         {PERMISSIONS.map((p) => (
           <div key={p.code} className="flex items-center justify-between gap-4 py-3">
             <div>
               <p className="font-mono text-sm">{p.code}</p>
-              <p className="text-xs text-slate-500">{p.description}</p>
+              <p className="text-xs text-muted-foreground">{p.description}</p>
             </div>
             {p.superAdminOnly ? (
-              <span className="text-xs text-slate-400">Super Admin only</span>
+              <span className="text-xs text-muted-foreground">Super Admin only</span>
             ) : (
               <select
                 aria-label={`Setting for ${p.code}`}
@@ -119,7 +119,7 @@ export function UserDetailPage() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["users"] }),
   });
 
-  if (isLoading) return <p className="text-sm text-slate-500">Loading…</p>;
+  if (isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
   if (error || !user) return <Alert tone="error">{messageOf(error)}</Alert>;
 
   const rows: [string, string][] = [
@@ -137,7 +137,7 @@ export function UserDetailPage() {
 
   return (
     <>
-      <Link to="/users" className="text-sm text-brand-700 hover:underline">
+      <Link to="/users" className="text-sm text-primary hover:underline">
         ← All users
       </Link>
       <div className="mt-2">
@@ -145,7 +145,7 @@ export function UserDetailPage() {
           title={user.fullName}
           action={
             <div className="flex items-center gap-2">
-              <span className="text-sm capitalize text-slate-500">
+              <span className="text-sm capitalize text-muted-foreground">
                 {user.role.replace("_", " ")}
               </span>
               <Badge value={user.passwordSet ? user.status : "pending"} />
@@ -158,13 +158,13 @@ export function UserDetailPage() {
         <dl className="grid gap-4 sm:grid-cols-2">
           {rows.map(([label, value]) => (
             <div key={label}>
-              <dt className="text-xs uppercase text-slate-500">{label}</dt>
+              <dt className="text-xs uppercase text-muted-foreground">{label}</dt>
               <dd className="mt-0.5 text-sm">{value}</dd>
             </div>
           ))}
         </dl>
         {!user.passwordSet && can("users.create") && (
-          <div className="mt-5 space-y-2 border-t border-slate-100 pt-4">
+          <div className="mt-5 space-y-2 border-t border-border pt-4">
             {invite.isSuccess && <Alert tone="success">A new invite has been sent.</Alert>}
             {invite.error && <Alert tone="error">{messageOf(invite.error)}</Alert>}
             <Button variant="secondary" onClick={() => invite.mutate()} disabled={invite.isPending}>

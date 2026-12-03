@@ -77,19 +77,19 @@ export function MyLeave() {
             <Alert tone="error">{messageOf(cancel.error)}</Alert>
           </div>
         )}
-        <ul className="divide-y divide-slate-100">
+        <ul className="divide-y divide-border">
           {list.data?.map((r) => (
             <li key={r.id} className="flex items-start justify-between gap-4 p-4 text-sm">
               <div>
                 <p className="font-medium">
                   {r.startDate} → {r.endDate}{" "}
-                  <span className="font-normal text-slate-500">
+                  <span className="font-normal text-muted-foreground">
                     ({r.days} {r.days === 1 ? "day" : "days"})
                   </span>
                 </p>
-                <p className="text-slate-600">{r.reason}</p>
+                <p className="text-foreground/80">{r.reason}</p>
                 {r.decisionNote && (
-                  <p className="mt-1 text-slate-500">
+                  <p className="mt-1 text-muted-foreground">
                     Note from {r.decidedByName}: {r.decisionNote}
                   </p>
                 )}
@@ -110,7 +110,9 @@ export function MyLeave() {
             </li>
           ))}
           {list.data?.length === 0 && (
-            <li className="p-6 text-center text-sm text-slate-500">No leave requests yet.</li>
+            <li className="p-6 text-center text-sm text-muted-foreground">
+              No leave requests yet.
+            </li>
           )}
         </ul>
       </Card>

@@ -71,7 +71,7 @@ export function Login() {
           </Button>
           <button
             type="button"
-            className="w-full text-center text-sm text-slate-500 hover:underline"
+            className="w-full text-center text-sm text-muted-foreground hover:underline"
             onClick={() => setChallengeId(null)}
           >
             Start again
@@ -105,7 +105,7 @@ export function Login() {
         </Button>
         <Link
           to="/forgot-password"
-          className="block text-center text-sm text-brand-700 hover:underline"
+          className="block text-center text-sm text-primary hover:underline"
         >
           Forgot your password?
         </Link>

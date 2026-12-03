@@ -49,7 +49,7 @@ export function ForgotPassword() {
           </Button>
         </form>
       )}
-      <Link to="/login" className="block text-center text-sm text-brand-700 hover:underline">
+      <Link to="/login" className="block text-center text-sm text-primary hover:underline">
         Back to sign in
       </Link>
     </AuthShell>

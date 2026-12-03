@@ -6,7 +6,9 @@ import { Alert, Button } from "./ui";
 function watermark(ctx: CanvasRenderingContext2D, w: number, h: number, label: string) {
   ctx.save();
   ctx.globalAlpha = 0.24;
-  ctx.fillStyle = "#64748b";
+  ctx.fillStyle = getComputedStyle(document.documentElement)
+    .getPropertyValue("--muted-foreground")
+    .trim();
   ctx.font = "18px sans-serif";
   ctx.rotate(-Math.PI / 5);
   for (let y = -h; y < h * 2; y += 130)
@@ -82,19 +84,19 @@ export function TrainingViewer({
   const video = session.fileType === "mp4";
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col bg-slate-900/95 print:hidden"
+      className="fixed inset-0 z-50 flex flex-col bg-background/95 print:hidden"
       role="dialog"
       aria-modal="true"
       onContextMenu={(e) => e.preventDefault()}
     >
-      <div className="flex items-center justify-between bg-white px-4 py-2">
+      <div className="flex items-center justify-between bg-card px-4 py-2">
         <b>{session.title}</b>
         <Button onClick={onClose}>Close</Button>
       </div>
       <div className="relative flex-1 overflow-auto p-4" style={{ userSelect: "none" }}>
         {error && <Alert tone="error">{error}</Alert>}
         {(session.fileType === "docx" || session.fileType === "pptx") && (
-          <div className="mx-auto max-w-md rounded bg-white p-4">
+          <div className="mx-auto max-w-md rounded bg-card p-4">
             This file type cannot be previewed securely. Your download is logged against your
             account.
             <Button className="mt-3" onClick={onDownload}>
@@ -112,10 +114,10 @@ export function TrainingViewer({
               controlsList="nodownload"
               disablePictureInPicture
               onContextMenu={(e) => e.preventDefault()}
-              className="w-full rounded bg-black"
+              className="w-full rounded bg-background"
             />
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
-              <span className="-rotate-12 whitespace-nowrap text-2xl text-white/25">
+              <span className="-rotate-12 whitespace-nowrap text-2xl text-primary-foreground/25">
                 {session.watermark}
               </span>
             </div>
@@ -126,10 +128,10 @@ export function TrainingViewer({
             <iframe
               title={session.title}
               src={`${pdfUrl}#toolbar=0&navpanes=0`}
-              className="h-full min-h-[70vh] w-full bg-white"
+              className="h-full min-h-[70vh] w-full bg-card"
             />
             <div className="pointer-events-none absolute inset-0 grid place-items-center overflow-hidden">
-              <span className="-rotate-12 whitespace-nowrap text-xl text-slate-700/25">
+              <span className="-rotate-12 whitespace-nowrap text-xl text-muted-foreground/25">
                 {session.watermark}
               </span>
             </div>

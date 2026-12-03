@@ -43,7 +43,7 @@ export function ClaimBlock({ children }: { children: ReactNode }) {
         </Alert>
         <p className="mt-3 text-sm">
           {claim.title} · <Countdown to={claim.expiresAt} /> left ·{" "}
-          <Link to="/gigs" className="text-blue-600 hover:underline">
+          <Link to="/gigs" className="text-primary hover:underline">
             Go to Gigs
           </Link>
         </p>

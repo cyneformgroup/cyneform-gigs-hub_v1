@@ -14,7 +14,7 @@ export function Profile() {
     queryFn: () => api<UserDetail>("/me/profile"),
   });
 
-  if (isLoading) return <p className="text-sm text-slate-500">Loading…</p>;
+  if (isLoading) return <p className="text-sm text-muted-foreground">Loading…</p>;
   if (error || !user) return <Alert tone="error">{messageOf(error)}</Alert>;
 
   const rows: [string, string][] = [
@@ -32,7 +32,7 @@ export function Profile() {
         <dl className="grid gap-4 sm:grid-cols-2">
           {rows.map(([k, v]) => (
             <div key={k}>
-              <dt className="text-xs uppercase text-slate-500">{k}</dt>
+              <dt className="text-xs uppercase text-muted-foreground">{k}</dt>
               <dd className="mt-0.5 text-sm">{v}</dd>
             </div>
           ))}
