@@ -6,16 +6,16 @@ import { Alert, Badge, Button, Card } from "../components/ui";
 import { api, messageOf } from "../lib/api";
 import { useAuth } from "../lib/auth";
 
-const selectClass = "rounded border border-slate-300 px-2 py-2 text-sm";
+const selectClass = "rounded border border-input px-2 py-2 text-sm";
 
 function Entries({ data, actions }: { data?: LedgerPage; actions?: (id: string) => ReactNode }) {
   return (
-    <ul className="divide-y divide-slate-100 text-sm">
+    <ul className="divide-y divide-border text-sm">
       {data?.items.map((entry) => (
         <li key={entry.id} className="flex items-center justify-between gap-3 py-2">
           <span>
             <b>{entry.userName ?? "User"}</b> · {entry.ruleLabel}
-            <span className="block text-xs text-slate-500">
+            <span className="block text-xs text-muted-foreground">
               {entry.leadTitle ? `${entry.leadTitle} · ` : ""}
               {new Date(entry.earnedAt).toLocaleString("en-KE")}
               {entry.note ? ` · ${entry.note}` : ""}
@@ -32,7 +32,7 @@ function Entries({ data, actions }: { data?: LedgerPage; actions?: (id: string) 
         </li>
       ))}
       {data?.items.length === 0 && (
-        <li className="py-6 text-center text-slate-500">Nothing here.</li>
+        <li className="py-6 text-center text-muted-foreground">Nothing here.</li>
       )}
     </ul>
   );
@@ -220,7 +220,7 @@ export function PointsAdmin() {
           </div>
           {ledger.isError && <Alert tone="error">{messageOf(ledger.error)}</Alert>}
           {ledger.data && ledger.data.total > ledger.data.items.length && (
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-2 text-xs text-muted-foreground">
               Showing the latest {ledger.data.items.length} of {ledger.data.total}. Narrow the
               filters to see more.
             </p>

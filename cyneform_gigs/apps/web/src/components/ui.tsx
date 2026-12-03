@@ -1,33 +1,47 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+import { Button as KitButton } from "./kit/button";
 
-const cx = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).join(" ");
+type LegacyVariant =
+  | "primary"
+  | "secondary"
+  | "danger"
+  | "default"
+  | "outline"
+  | "ghost"
+  | "destructive";
 
-const buttonStyles = {
-  primary: "bg-brand-600 text-white hover:bg-brand-700",
-  secondary: "bg-white text-slate-700 ring-1 ring-slate-300 hover:bg-slate-50",
-  danger: "bg-red-600 text-white hover:bg-red-700",
+const variantMap: Record<
+  LegacyVariant,
+  "default" | "outline" | "destructive" | "ghost" | "secondary"
+> = {
+  primary: "default",
+  default: "default",
+  secondary: "outline",
+  danger: "destructive",
+  destructive: "destructive",
+  outline: "outline",
+  ghost: "ghost",
 };
 
 export function Button({
   variant = "primary",
   className,
+  type = "button",
   ...props
-}: ComponentProps<"button"> & { variant?: keyof typeof buttonStyles }) {
+}: React.ComponentProps<"button"> & { variant?: LegacyVariant }) {
   return (
-    <button
-      type="button"
+    <KitButton
+      type={type}
+      variant={variantMap[variant]}
+      className={cn("h-9 rounded-lg px-4 font-medium", className)}
       {...props}
-      className={cx(
-        "inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50",
-        buttonStyles[variant],
-        className,
-      )}
     />
   );
 }
 
 const inputStyles =
-  "mt-1 block w-full rounded-md border-0 px-3 py-2 text-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-brand-600 focus:outline-none";
+  "h-9 w-full rounded-lg border border-input bg-muted/40 px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50";
 
 interface FieldBase {
   label: string;
@@ -35,14 +49,27 @@ interface FieldBase {
   hint?: string;
 }
 
-export function Field({ label, error, hint, ...input }: ComponentProps<"input"> & FieldBase) {
+export function Field({
+  label,
+  error,
+  hint,
+  className,
+  ...input
+}: React.ComponentProps<"input"> & FieldBase) {
   return (
-    <label className="block">
-      <span className="text-sm font-medium text-slate-700">{label}</span>
-      <input {...input} className={cx(inputStyles, error && "ring-red-500")} />
-      {hint && !error && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
+    <label className="block space-y-1.5">
+      <span className="text-sm font-medium text-foreground/90">{label}</span>
+      <input
+        {...input}
+        className={cn(
+          inputStyles,
+          error && "border-destructive ring-1 ring-destructive/40",
+          className,
+        )}
+      />
+      {hint && !error && <span className="block text-xs text-muted-foreground">{hint}</span>}
       {error && (
-        <span role="alert" className="mt-1 block text-xs text-red-600">
+        <span role="alert" className="block text-xs text-destructive">
           {error}
         </span>
       )}
@@ -55,17 +82,25 @@ export function SelectField({
   error,
   hint,
   children,
+  className,
   ...select
-}: ComponentProps<"select"> & FieldBase) {
+}: React.ComponentProps<"select"> & FieldBase) {
   return (
-    <label className="block">
-      <span className="text-sm font-medium text-slate-700">{label}</span>
-      <select {...select} className={cx(inputStyles, error && "ring-red-500")}>
+    <label className="block space-y-1.5">
+      <span className="text-sm font-medium text-foreground/90">{label}</span>
+      <select
+        {...select}
+        className={cn(
+          inputStyles,
+          error && "border-destructive ring-1 ring-destructive/40",
+          className,
+        )}
+      >
         {children}
       </select>
-      {hint && !error && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
+      {hint && !error && <span className="block text-xs text-muted-foreground">{hint}</span>}
       {error && (
-        <span role="alert" className="mt-1 block text-xs text-red-600">
+        <span role="alert" className="block text-xs text-destructive">
           {error}
         </span>
       )}
@@ -73,63 +108,54 @@ export function SelectField({
   );
 }
 
-export function Card({ className, ...props }: ComponentProps<"div">) {
+export function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       {...props}
-      className={cx("rounded-xl bg-white p-6 shadow-sm ring-1 ring-slate-200", className)}
+      className={cn("rounded-xl border border-border bg-card p-5 text-card-foreground", className)}
     />
   );
 }
 
 const alertStyles = {
-  error: "bg-red-50 text-red-700 ring-red-200",
-  success: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-  info: "bg-brand-50 text-brand-700 ring-brand-100",
-};
+  error: "border-destructive/30 bg-destructive/10 text-destructive",
+  success: "border-success/30 bg-success/10 text-success",
+  info: "border-info/30 bg-info/10 text-info",
+} as const;
 
 export function Alert({
   tone = "info",
   children,
+  className,
 }: {
   tone?: keyof typeof alertStyles;
   children: ReactNode;
+  className?: string;
 }) {
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={cx("rounded-md px-3 py-2 text-sm ring-1", alertStyles[tone])}
+      className={cn("rounded-lg border px-3 py-2 text-sm", alertStyles[tone], className)}
     >
       {children}
     </div>
   );
 }
 
-const badgeStyles: Record<string, string> = {
-  active: "bg-emerald-50 text-emerald-700",
-  approved: "bg-emerald-50 text-emerald-700",
-  frozen: "bg-sky-50 text-sky-700",
-  on_leave: "bg-amber-50 text-amber-700",
-  pending: "bg-amber-50 text-amber-700",
-  rejected: "bg-red-50 text-red-700",
-  deactivated: "bg-slate-100 text-slate-600",
-  cancelled: "bg-slate-100 text-slate-600",
-};
-
-export function Badge({ value }: { value: string }) {
+export function Badge({ value, className }: { value: string; className?: string }) {
+  const label = value.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
   return (
     <span
-      className={cx(
-        "rounded-full px-2 py-0.5 text-xs font-medium capitalize",
-        badgeStyles[value] ?? "bg-slate-100 text-slate-700",
+      className={cn(
+        "inline-flex h-5 items-center rounded-full border border-border bg-muted px-2 text-xs font-medium text-foreground/90",
+        className,
       )}
     >
-      {value.replace("_", " ")}
+      {label}
     </span>
   );
 }
 
-/** Centred card used by the signed-out screens (sign-in, set password, forgot password). */
 export function AuthShell({
   title,
   subtitle,
@@ -140,26 +166,22 @@ export function AuthShell({
   children: ReactNode;
 }) {
   return (
-    <main className="flex min-h-screen items-center justify-center p-4">
-      <div className="w-full max-w-sm">
-        <p className="mb-6 text-center text-lg font-semibold tracking-tight text-brand-700">
-          CyneForm
-        </p>
-        <Card>
-          <h1 className="text-xl font-semibold">{title}</h1>
-          {subtitle && <p className="mt-1 text-sm text-slate-500">{subtitle}</p>}
+    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
+      <div className="w-full max-w-sm space-y-6">
+        <div className="flex flex-col items-center gap-2 text-center">
+          <div className="flex size-10 items-center justify-center rounded-xl bg-primary/15 text-base font-bold text-primary ring-1 ring-primary/25">
+            C
+          </div>
+          <p className="text-lg font-semibold tracking-tight text-foreground">CyneForm Leads</p>
+        </div>
+        <div className="rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm">
+          <h1 className="text-xl font-semibold tracking-tight text-foreground">{title}</h1>
+          {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
           <div className="mt-5 space-y-4">{children}</div>
-        </Card>
+        </div>
       </div>
     </main>
   );
 }
 
-export function PageHeader({ title, action }: { title: string; action?: ReactNode }) {
-  return (
-    <div className="mb-6 flex items-center justify-between">
-      <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-      {action}
-    </div>
-  );
-}
+export { PageHeader } from "./PageHeader";

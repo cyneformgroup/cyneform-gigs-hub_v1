@@ -6,6 +6,7 @@
     "module": "esnext",
     "allowArbitraryExtensions": true,
     "skipLibCheck": true,
+    "baseUrl": ".",
     "paths": {
       "@web/*": ["./src/*"],
       "@/*": ["./src/*"]

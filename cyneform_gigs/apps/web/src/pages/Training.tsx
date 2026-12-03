@@ -7,7 +7,7 @@ import { Alert, Badge, Button, Card } from "../components/ui";
 import { api, messageOf } from "../lib/api";
 import { useAuth } from "../lib/auth";
 
-const field = "w-full rounded border border-slate-300 px-3 py-2 text-sm";
+const field = "w-full rounded border border-input px-3 py-2 text-sm";
 export function Training() {
   const { can } = useAuth();
   const qc = useQueryClient();
@@ -67,7 +67,7 @@ export function Training() {
     <div className="space-y-5">
       <h1 className="text-xl font-semibold">Training library</h1>
       {message && <Alert tone="success">{message}</Alert>}
-      <p className="text-sm text-slate-600">
+      <p className="text-sm text-foreground/80">
         Each view is logged and carries your name and contractor number. Opening a file for the
         first time earns points.
       </p>
@@ -100,7 +100,7 @@ export function Training() {
               </Button>
             </div>
           </form>
-          <p className="mt-2 text-xs text-slate-500">
+          <p className="mt-2 text-xs text-muted-foreground">
             PDF, DOCX, PPTX, MP4, JPG or PNG, up to 50 MB.
           </p>
         </Card>
@@ -116,7 +116,7 @@ export function Training() {
               >
                 <span>
                   <b>{f.title}</b>
-                  <span className="block text-xs text-slate-500">
+                  <span className="block text-xs text-muted-foreground">
                     {f.fileType.toUpperCase()} · {(f.sizeBytes / 1048576).toFixed(1)} MB{" "}
                     {f.description}
                   </span>

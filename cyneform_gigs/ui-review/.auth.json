@@ -1,0 +1,25 @@
+{
+  "cookies": [
+    {
+      "name": "rt",
+      "value": "pHvsnrFAHYo_Z6PEgfJ4s6M6JsvOTAkIOse0tfxWcNU",
+      "domain": "localhost",
+      "path": "/api/v1/auth",
+      "expires": 1796897307.765132,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Strict"
+    }
+  ],
+  "origins": [
+    {
+      "origin": "http://localhost:5173",
+      "localStorage": [
+        {
+          "name": "cyneform-theme",
+          "value": "dark"
+        }
+      ]
+    }
+  ]
+}

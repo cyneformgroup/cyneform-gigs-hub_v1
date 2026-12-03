@@ -14,7 +14,7 @@ export function MyPoints() {
   });
   if (!query.data)
     return (
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-muted-foreground">
         {query.isError ? messageOf(query.error) : "Loading..."}
       </p>
     );
@@ -30,16 +30,16 @@ export function MyPoints() {
       <h1 className="text-xl font-semibold">My points</h1>
       <div className="grid gap-4 sm:grid-cols-3">
         <Card>
-          <p className="text-sm text-slate-500">Active points</p>
+          <p className="text-sm text-muted-foreground">Active points</p>
           <p className="text-2xl font-semibold">{data.active}</p>
-          <p className="text-xs text-slate-500">{kes(data.cashValue)}</p>
+          <p className="text-xs text-muted-foreground">{kes(data.cashValue)}</p>
         </Card>
         <Card>
-          <p className="text-sm text-slate-500">Pending verification</p>
+          <p className="text-sm text-muted-foreground">Pending verification</p>
           <p className="text-2xl font-semibold">{data.pending}</p>
         </Card>
         <Card>
-          <p className="text-sm text-slate-500">Expiring within 14 days</p>
+          <p className="text-sm text-muted-foreground">Expiring within 14 days</p>
           <p className="text-2xl font-semibold">{data.expiringSoon}</p>
         </Card>
       </div>
@@ -50,26 +50,26 @@ export function MyPoints() {
             : "You have passed every milestone."}
         </p>
         <div
-          className="mt-2 h-2 rounded bg-slate-100"
+          className="mt-2 h-2 rounded bg-muted"
           role="progressbar"
           aria-valuemin={0}
           aria-valuemax={next ?? data.active}
           aria-valuenow={data.active}
         >
-          <div className="h-2 rounded bg-slate-900" style={{ width: `${percent}%` }} />
+          <div className="h-2 rounded bg-primary" style={{ width: `${percent}%` }} />
         </div>
       </Card>
       <Card>
         <h2 className="font-semibold">Ledger</h2>
-        <ul className="mt-3 divide-y divide-slate-100 text-sm">
+        <ul className="mt-3 divide-y divide-border text-sm">
           {data.ledger.items.map((entry) => (
             <li key={entry.id} className="flex items-center justify-between gap-3 py-2">
               <span>
                 {entry.ruleLabel}
                 {entry.leadTitle && (
-                  <span className="block text-xs text-slate-500">{entry.leadTitle}</span>
+                  <span className="block text-xs text-muted-foreground">{entry.leadTitle}</span>
                 )}
-                <span className="block text-xs text-slate-500">
+                <span className="block text-xs text-muted-foreground">
                   Earned {new Date(entry.earnedAt).toLocaleDateString("en-KE")}
                   {entry.expiresAt &&
                     ` · expires ${new Date(entry.expiresAt).toLocaleDateString("en-KE")}`}
@@ -85,7 +85,7 @@ export function MyPoints() {
             </li>
           ))}
           {data.ledger.items.length === 0 && (
-            <li className="py-6 text-center text-slate-500">
+            <li className="py-6 text-center text-muted-foreground">
               No points yet. Claim a gig to start earning.
             </li>
           )}

@@ -8,7 +8,7 @@ import { api, messageOf } from "../lib/api";
 import { useAuth } from "../lib/auth";
 
 const k = (n: number) => `${n.toLocaleString("en-KE", { maximumFractionDigits: 2 })} KES`;
-const sel = "rounded border border-slate-300 px-2 py-2 text-sm";
+const sel = "rounded border border-input px-2 py-2 text-sm";
 
 export function CompensationAdmin() {
   const { can } = useAuth();
@@ -90,7 +90,7 @@ export function CompensationAdmin() {
             ))}
           </select>
         </div>
-        <ul className="mt-3 divide-y divide-slate-100 text-sm">
+        <ul className="mt-3 divide-y divide-border text-sm">
           {deals.data?.items.map((d) => (
             <li key={d.id} className="py-2">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -100,7 +100,7 @@ export function CompensationAdmin() {
                   onClick={() => setOpen(open === d.id ? null : d.id)}
                 >
                   <b>{d.ownerName ?? "BDP"}</b> · {d.dealName}
-                  <span className="block text-xs text-slate-500">
+                  <span className="block text-xs text-muted-foreground">
                     project {k(d.dealValue)} · payout {k(d.finalPayout)} · tier {d.tier}
                   </span>
                 </button>
@@ -148,7 +148,7 @@ export function CompensationAdmin() {
             </li>
           ))}
           {deals.data?.items.length === 0 && (
-            <li className="py-6 text-center text-slate-500">Nothing here.</li>
+            <li className="py-6 text-center text-muted-foreground">Nothing here.</li>
           )}
         </ul>
         <div className="mt-3 flex items-center gap-2 text-sm">
@@ -167,7 +167,7 @@ export function CompensationAdmin() {
       {manage && (
         <Card>
           <h2 className="font-semibold">Elite cap (phase 3)</h2>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted-foreground">
             Elite performers get the highest revenue cap. Choose a BDP and switch it on or off.
           </p>
           <form

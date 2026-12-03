@@ -15,10 +15,10 @@ export function DealBreakdown({ d }: { d: DealItem }) {
     [`Rolled over to your next deal`, k(d.rolloverCreated)],
   ];
   return (
-    <dl className="mt-3 divide-y divide-slate-100 text-sm">
+    <dl className="mt-3 divide-y divide-border text-sm">
       {rows.map(([label, value, bold]) => (
         <div key={label} className="flex justify-between gap-3 py-1.5">
-          <dt className="text-slate-600">{label}</dt>
+          <dt className="text-foreground/80">{label}</dt>
           <dd className={bold ? "font-semibold" : ""}>{value}</dd>
         </div>
       ))}

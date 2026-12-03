@@ -6,7 +6,7 @@ import { Alert, Badge, Button, Card } from "../components/ui";
 import { api, messageOf } from "../lib/api";
 import { useAuth } from "../lib/auth";
 
-const field = "w-full rounded border border-slate-300 px-3 py-2 text-sm";
+const field = "w-full rounded border border-input px-3 py-2 text-sm";
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-KE", {
     timeZone: "Africa/Nairobi",
@@ -186,7 +186,7 @@ export function Calendar() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span>
                     <b>{m.title}</b> {m.cancelled && <Badge value="cancelled" />}
-                    <span className="block text-xs text-slate-500">
+                    <span className="block text-xs text-muted-foreground">
                       {when(m.startsAt)} EAT · {m.durationMin} min
                       {m.recurrence !== "none" ? ` · repeats ${m.recurrence}` : ""}
                     </span>
@@ -197,7 +197,7 @@ export function Calendar() {
                         href={m.link}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-blue-600 underline"
+                        className="text-primary underline"
                       >
                         Join
                       </a>
@@ -227,12 +227,12 @@ export function Calendar() {
                     {m.attendees.map((a) => (
                       <li
                         key={a.userId}
-                        className="flex items-center gap-1 rounded bg-slate-50 px-2 py-1 text-xs"
+                        className="flex items-center gap-1 rounded bg-muted/40 px-2 py-1 text-xs"
                       >
                         {a.name} <Badge value={a.status} />
                         <button
                           type="button"
-                          className="text-blue-700 underline"
+                          className="text-info underline"
                           onClick={() =>
                             mark.mutate({ id: m.id, userId: a.userId, attended: true })
                           }
@@ -241,7 +241,7 @@ export function Calendar() {
                         </button>
                         <button
                           type="button"
-                          className="text-blue-700 underline"
+                          className="text-info underline"
                           onClick={() =>
                             mark.mutate({ id: m.id, userId: a.userId, attended: false })
                           }
@@ -256,7 +256,9 @@ export function Calendar() {
             );
           })}
           {meetings.data?.length === 0 && (
-            <li className="py-5 text-center text-slate-500">No meetings in the next 60 days.</li>
+            <li className="py-5 text-center text-muted-foreground">
+              No meetings in the next 60 days.
+            </li>
           )}
         </ul>
       </Card>

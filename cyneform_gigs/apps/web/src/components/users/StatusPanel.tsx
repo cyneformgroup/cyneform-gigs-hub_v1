@@ -93,7 +93,7 @@ export function StatusPanel({ user }: { user: UserDetail }) {
         <Badge value={user.status} />
       </div>
       {user.status === "deactivated" && user.deactivationType === "permanent" && (
-        <p className="mt-2 text-sm text-slate-500">
+        <p className="mt-2 text-sm text-muted-foreground">
           Deactivated permanently. This account cannot be reactivated.
         </p>
       )}
@@ -157,29 +157,29 @@ export function StatusPanel({ user }: { user: UserDetail }) {
         </form>
       )}
 
-      <ul className="mt-5 divide-y divide-slate-100">
+      <ul className="mt-5 divide-y divide-border">
         {history.data?.map((h) => (
           <li key={h.id} className="py-3 text-sm">
             <p>
               <span className="capitalize">{h.fromStatus ? label(h.fromStatus) : "New"}</span> →{" "}
               <span className="font-medium capitalize">{label(h.toStatus)}</span>
-              <span className="text-slate-500">
+              <span className="text-muted-foreground">
                 {" "}
                 · {h.changedByName ?? "System"} · {new Date(h.createdAt).toLocaleString("en-KE")}
               </span>
             </p>
-            <p className="text-slate-600">{h.reason}</p>
+            <p className="text-foreground/80">{h.reason}</p>
           </li>
         ))}
         {history.data?.length === 0 && (
-          <li className="py-3 text-sm text-slate-500">No status changes yet.</li>
+          <li className="py-3 text-sm text-muted-foreground">No status changes yet.</li>
         )}
       </ul>
 
       {can("users.delete") && !protectedUser && (
-        <form onSubmit={onDelete} noValidate className="mt-6 border-t border-red-100 pt-4">
-          <h3 className="text-sm font-semibold text-red-700">Delete account</h3>
-          <p className="mt-1 text-xs text-slate-500">
+        <form onSubmit={onDelete} noValidate className="mt-6 border-t border-destructive/20 pt-4">
+          <h3 className="text-sm font-semibold text-destructive">Delete account</h3>
+          <p className="mt-1 text-xs text-muted-foreground">
             The person is locked out immediately and hidden from the system. Personal data is
             anonymised after 30 days.
           </p>

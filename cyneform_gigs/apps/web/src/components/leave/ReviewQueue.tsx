@@ -40,13 +40,13 @@ function ReviewRow({ request }: { request: LeaveRequest }) {
           <p className="font-medium">{request.userName}</p>
           <p>
             {request.startDate} → {request.endDate}{" "}
-            <span className="text-slate-500">
+            <span className="text-muted-foreground">
               ({request.days} {request.days === 1 ? "day" : "days"})
             </span>
           </p>
-          <p className="text-slate-600">{request.reason}</p>
+          <p className="text-foreground/80">{request.reason}</p>
           {request.decisionNote && (
-            <p className="mt-1 text-slate-500">
+            <p className="mt-1 text-muted-foreground">
               {request.decidedByName}: {request.decisionNote}
             </p>
           )}
@@ -57,7 +57,7 @@ function ReviewRow({ request }: { request: LeaveRequest }) {
       {request.status === "pending" && (
         <div className="mt-3 space-y-2">
           {mine ? (
-            <p className="text-slate-500">
+            <p className="text-muted-foreground">
               You can't decide your own request. Another Admin or the Super Admin will.
             </p>
           ) : (
@@ -133,18 +133,18 @@ export function ReviewQueue() {
             <Alert tone="error">{messageOf(error)}</Alert>
           </div>
         )}
-        {isLoading && <p className="p-4 text-sm text-slate-500">Loading…</p>}
-        <ul className="divide-y divide-slate-100">
+        {isLoading && <p className="p-4 text-sm text-muted-foreground">Loading…</p>}
+        <ul className="divide-y divide-border">
           {data?.items.map((r) => (
             <ReviewRow key={r.id} request={r} />
           ))}
           {data?.items.length === 0 && (
-            <li className="p-6 text-center text-sm text-slate-500">
+            <li className="p-6 text-center text-sm text-muted-foreground">
               Nothing {status === "all" ? "to review" : status} right now.
             </li>
           )}
         </ul>
-        <div className="flex items-center justify-between border-t border-slate-200 p-4 text-sm text-slate-600">
+        <div className="flex items-center justify-between border-t border-border p-4 text-sm text-foreground/80">
           <span>{data?.total ?? 0} requests</span>
           <div className="flex items-center gap-2">
             <Button variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>

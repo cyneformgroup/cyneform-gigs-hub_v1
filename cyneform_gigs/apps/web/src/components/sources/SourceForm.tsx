@@ -10,7 +10,7 @@ import { useRef, useState } from "react";
 import { api, messageOf } from "../../lib/api";
 import { Alert, Button, Card, Field, SelectField } from "../ui";
 
-const area = "w-full rounded-md border border-slate-300 px-3 py-2 text-sm";
+const area = "w-full rounded-md border border-input px-3 py-2 text-sm";
 const presetOf = (cron: string | null) =>
   !cron
     ? "manual"
@@ -164,7 +164,7 @@ export function SourceForm({ initial, onDone }: { initial?: SourceItem; onDone: 
             className={area}
             defaultValue={initial?.startUrls.join("\n")}
           />
-          {err("startUrls") && <p className="mt-1 text-xs text-red-600">{err("startUrls")}</p>}
+          {err("startUrls") && <p className="mt-1 text-xs text-destructive">{err("startUrls")}</p>}
         </div>
 
         <SelectField
@@ -215,7 +215,7 @@ export function SourceForm({ initial, onDone }: { initial?: SourceItem; onDone: 
                   max={10}
                   defaultValue={initial?.config.strategy === "browser" ? initial.config.scrolls : 0}
                 />
-                <p className="text-xs text-slate-500 sm:col-span-2">
+                <p className="text-xs text-muted-foreground sm:col-span-2">
                   Use only when events appear after JavaScript loads. Item and field selectors are
                   shared with the selectors method.
                 </p>
@@ -258,12 +258,12 @@ export function SourceForm({ initial, onDone }: { initial?: SourceItem; onDone: 
                 className={`${area} mt-1 font-mono text-xs`}
                 defaultValue={JSON.stringify(adapterCfg?.params ?? {}, null, 2)}
               />
-              <span className="mt-1 block text-xs text-slate-500">
+              <span className="mt-1 block text-xs text-muted-foreground">
                 json-api example:{" "}
                 {`{"itemsPath":"data.events","title":"name","url":"link","date":"start","venue":"place.name"}`}
               </span>
               {err("config.params") && (
-                <span className="mt-1 block text-xs text-red-600">{err("config.params")}</span>
+                <span className="mt-1 block text-xs text-destructive">{err("config.params")}</span>
               )}
             </label>
           </>
@@ -325,7 +325,7 @@ export function SourceForm({ initial, onDone }: { initial?: SourceItem; onDone: 
             <input type="checkbox" name="tosChecked" defaultChecked={!!initial?.tosCheckedAt} /> I
             checked this site’s terms and robots.txt allow this
           </label>
-          {err("tosChecked") && <p className="text-xs text-red-600">{err("tosChecked")}</p>}
+          {err("tosChecked") && <p className="text-xs text-destructive">{err("tosChecked")}</p>}
         </div>
         <Field
           label="Terms note (optional)"
@@ -361,17 +361,17 @@ export function SourceForm({ initial, onDone }: { initial?: SourceItem; onDone: 
       </form>
 
       {preview && (
-        <div className="mt-6 border-t border-slate-100 pt-4 text-sm">
+        <div className="mt-6 border-t border-border pt-4 text-sm">
           <p className="font-medium">
             {preview.pages} page(s) read · {preview.acceptedTotal} gig(s) would be added ·{" "}
             {preview.rejectedTotal} rejected
-            {preview.blocked && <span className="text-red-600"> · site blocked access</span>}
+            {preview.blocked && <span className="text-destructive"> · site blocked access</span>}
           </p>
-          <ul className="mt-2 divide-y divide-slate-100">
+          <ul className="mt-2 divide-y divide-border">
             {preview.accepted.map((g) => (
               <li key={g.url + g.title} className="py-1.5">
                 <span className="font-medium">{g.title}</span>
-                <span className="text-slate-500">
+                <span className="text-muted-foreground">
                   {" "}
                   · {new Date(g.startsAt).toLocaleString("en-KE")}
                   {g.venue ? ` · ${g.venue}` : ""}
@@ -381,10 +381,10 @@ export function SourceForm({ initial, onDone }: { initial?: SourceItem; onDone: 
           </ul>
           {preview.rejected.length > 0 && (
             <details className="mt-3">
-              <summary className="cursor-pointer text-slate-600">
+              <summary className="cursor-pointer text-foreground/80">
                 Rejected ({preview.rejectedTotal})
               </summary>
-              <ul className="mt-1 text-xs text-slate-500">
+              <ul className="mt-1 text-xs text-muted-foreground">
                 {preview.rejected.map((r) => (
                   <li key={r.title + r.reason}>
                     {r.title}: {r.reason}
@@ -394,7 +394,7 @@ export function SourceForm({ initial, onDone }: { initial?: SourceItem; onDone: 
             </details>
           )}
           {preview.errors.length > 0 && (
-            <ul className="mt-3 text-xs text-red-600">
+            <ul className="mt-3 text-xs text-destructive">
               {preview.errors.map((e) => (
                 <li key={e.url + e.message}>
                   {e.stage}: {e.message} ({e.url})

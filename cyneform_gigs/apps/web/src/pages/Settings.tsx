@@ -82,7 +82,7 @@ export function Settings() {
   return (
     <div>
       <h1 className="text-xl font-semibold">System settings</h1>
-      <p className="mt-1 text-sm text-slate-500">
+      <p className="mt-1 text-sm text-muted-foreground">
         Business rules used across the system. Changes apply to new activity going forward.
       </p>
 
@@ -151,17 +151,19 @@ export function Settings() {
 
       <Card className="mt-6">
         <h2 className="font-semibold">Recent changes</h2>
-        <ul className="mt-3 divide-y divide-slate-100 text-sm">
+        <ul className="mt-3 divide-y divide-border text-sm">
           {history.data?.map((h) => (
             <li key={h.id} className="py-2">
               <span className="font-medium">{h.label}</span>:{" "}
               {h.from === null ? "default" : String(h.from)} → {String(h.to)}
-              <span className="block text-xs text-slate-500">
+              <span className="block text-xs text-muted-foreground">
                 {h.reason} · {new Date(h.createdAt).toLocaleString("en-KE")}
               </span>
             </li>
           ))}
-          {history.data?.length === 0 && <li className="py-2 text-slate-500">No changes yet.</li>}
+          {history.data?.length === 0 && (
+            <li className="py-2 text-muted-foreground">No changes yet.</li>
+          )}
         </ul>
       </Card>
     </div>

@@ -1,8 +1,11 @@
 import type { CreateUserInput, UserPage, UserSummary } from "@cyneform/types";
 import { CreateUserSchema } from "@cyneform/validators";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Mail } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { Link } from "react-router";
+import { UserAvatar } from "../components/Avatar";
+import { StatusPill } from "../components/StatusPill";
 import { Alert, Badge, Button, Card, Field, PageHeader, SelectField } from "../components/ui";
 import { ApiError, api, messageOf } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -117,7 +120,7 @@ export function Users() {
 
       <Card className="p-0">
         <form
-          className="border-b border-slate-200 p-4"
+          className="border-b border-border p-4"
           onSubmit={(e) => {
             e.preventDefault();
             setPage(1);
@@ -127,7 +130,7 @@ export function Users() {
           <input
             name="q"
             placeholder="Search by name and press Enter"
-            className="w-full max-w-sm rounded-md px-3 py-2 text-sm ring-1 ring-slate-300 focus:ring-2 focus:ring-brand-600 focus:outline-none"
+            className="h-9 w-full max-w-sm rounded-lg border border-input bg-muted/40 px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:outline-none"
           />
         </form>
 
@@ -136,53 +139,87 @@ export function Users() {
             <Alert tone="error">{messageOf(error)}</Alert>
           </div>
         )}
-        {isLoading && <p className="p-4 text-sm text-slate-500">Loading…</p>}
-
-        {data && (
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
-              <tr>
-                <th className="px-4 py-3">Name</th>
-                <th className="px-4 py-3">ID</th>
-                <th className="px-4 py-3">Role</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Last sign-in</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {data.items.map((u) => (
-                <tr key={u.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3">
-                    <Link
-                      to={`/users/${u.id}`}
-                      className="font-medium text-brand-700 hover:underline"
-                    >
-                      {u.fullName}
-                    </Link>
-                    <p className="text-xs text-slate-500">{u.businessEmail}</p>
-                  </td>
-                  <td className="px-4 py-3 font-mono text-xs">{u.contractorNumber}</td>
-                  <td className="px-4 py-3 capitalize">{u.role.replace("_", " ")}</td>
-                  <td className="px-4 py-3">
-                    <Badge value={u.passwordSet ? u.status : "pending"} />
-                  </td>
-                  <td className="px-4 py-3 text-slate-500">
-                    {u.lastLoginAt ? new Date(u.lastLoginAt).toLocaleString("en-KE") : "Never"}
-                  </td>
-                </tr>
-              ))}
-              {data.items.length === 0 && (
-                <tr>
-                  <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
-                    No users found.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+        {isLoading && (
+          <p role="status" className="p-4 text-sm text-muted-foreground">
+            Loading users…
+          </p>
         )}
 
-        <div className="flex items-center justify-between border-t border-slate-200 p-4 text-sm text-slate-600">
+        {data && (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[700px] text-left text-sm">
+              <thead className="border-b border-border text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                <tr>
+                  <th scope="col" className="px-4 py-3">
+                    Name
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    ID
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Role
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Status
+                  </th>
+                  <th scope="col" className="px-4 py-3">
+                    Last sign-in
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {data.items.map((u) => (
+                  <tr key={u.id} className="transition-colors hover:bg-muted/60">
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <UserAvatar name={u.fullName} size="sm" />
+                        <div className="min-w-0">
+                          <Link
+                            to={`/users/${u.id}`}
+                            className="font-medium text-primary hover:underline focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring"
+                          >
+                            {u.fullName}
+                          </Link>
+                          <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                            <Mail className="size-3 shrink-0" aria-hidden="true" />
+                            <span className="truncate">{u.businessEmail}</span>
+                          </p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-4 py-3 font-mono text-xs tabular-nums">
+                      {u.contractorNumber}
+                    </td>
+                    <td className="px-4 py-3">
+                      <Badge value={u.role} />
+                    </td>
+                    <td className="px-4 py-3">
+                      <StatusPill value={u.passwordSet ? u.status : "pending"} />
+                    </td>
+                    <td className="px-4 py-3 text-muted-foreground">
+                      {u.lastLoginAt
+                        ? new Date(u.lastLoginAt).toLocaleString("en-KE", {
+                            timeZone: "Africa/Nairobi",
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                          })
+                        : "Never"}
+                    </td>
+                  </tr>
+                ))}
+                {data.items.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
+                      No users found.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <div className="flex items-center justify-between border-t border-border p-4 text-sm text-foreground/80">
           <span>{data?.total ?? 0} people</span>
           <div className="flex items-center gap-2">
             <Button variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>

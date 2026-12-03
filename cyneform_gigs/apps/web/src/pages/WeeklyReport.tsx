@@ -5,7 +5,7 @@ import { Alert, Badge, Button, Card } from "../components/ui";
 import { api, apiBlob, messageOf } from "../lib/api";
 
 const k = (n: number) => `${n.toLocaleString("en-KE", { maximumFractionDigits: 2 })} KES`;
-const area = "mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm";
+const area = "mt-1 w-full rounded border border-input px-3 py-2 text-sm";
 const FIELDS: [string, string][] = [
   ["challenges", "Challenges faced this week"],
   ["recommendations", "Recommendations for improvement"],
@@ -59,7 +59,7 @@ export function WeeklyReport() {
   }
 
   const c = cur.data;
-  if (!c) return <p className="text-sm text-slate-500">Loading...</p>;
+  if (!c) return <p className="text-sm text-muted-foreground">Loading...</p>;
   const s = c.stats;
   return (
     <div className="space-y-6">
@@ -67,7 +67,7 @@ export function WeeklyReport() {
       {msg && <Alert tone={msg.tone}>{msg.text}</Alert>}
       <Card>
         <h2 className="font-semibold">Week of {c.weekStart}</h2>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-muted-foreground">
           Due by{" "}
           {new Date(c.deadline).toLocaleString("en-KE", {
             timeZone: "Africa/Nairobi",
@@ -78,27 +78,27 @@ export function WeeklyReport() {
         </p>
         <dl className="mt-3 grid grid-cols-2 gap-2 text-sm md:grid-cols-3">
           <div>
-            <dt className="text-slate-500">Outreach</dt>
+            <dt className="text-muted-foreground">Outreach</dt>
             <dd className="font-semibold">{s.outreach}</dd>
           </div>
           <div>
-            <dt className="text-slate-500">Deals closed</dt>
+            <dt className="text-muted-foreground">Deals closed</dt>
             <dd className="font-semibold">{s.deals}</dd>
           </div>
           <div>
-            <dt className="text-slate-500">Revenue</dt>
+            <dt className="text-muted-foreground">Revenue</dt>
             <dd className="font-semibold">{k(s.revenue)}</dd>
           </div>
           <div>
-            <dt className="text-slate-500">Commission</dt>
+            <dt className="text-muted-foreground">Commission</dt>
             <dd className="font-semibold">{k(s.commission)}</dd>
           </div>
           <div>
-            <dt className="text-slate-500">Pipeline</dt>
+            <dt className="text-muted-foreground">Pipeline</dt>
             <dd className="font-semibold">{k(s.pipelineValue)}</dd>
           </div>
           <div>
-            <dt className="text-slate-500">Points earned</dt>
+            <dt className="text-muted-foreground">Points earned</dt>
             <dd className="font-semibold">{s.pointsEarned}</dd>
           </div>
         </dl>
@@ -127,7 +127,7 @@ export function WeeklyReport() {
             <Button type="submit" disabled={submit.isPending}>
               {submit.isPending ? "Submitting..." : "Submit report"}
             </Button>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-muted-foreground">
               A submitted report cannot be edited. A PDF is emailed to the Managing Partner and to
               you.
             </p>
@@ -137,7 +137,7 @@ export function WeeklyReport() {
 
       <Card>
         <h2 className="font-semibold">My past reports</h2>
-        <ul className="mt-2 divide-y divide-slate-100 text-sm">
+        <ul className="mt-2 divide-y divide-border text-sm">
           {mine.data?.map((r) => (
             <li key={r.id} className="flex items-center justify-between py-2">
               <span>
@@ -148,7 +148,7 @@ export function WeeklyReport() {
             </li>
           ))}
           {mine.data?.length === 0 && (
-            <li className="py-3 text-slate-500">Nothing submitted yet.</li>
+            <li className="py-3 text-muted-foreground">Nothing submitted yet.</li>
           )}
         </ul>
       </Card>

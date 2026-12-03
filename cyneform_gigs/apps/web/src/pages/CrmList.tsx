@@ -32,7 +32,7 @@ export function CrmList() {
           setStatus(e.target.value);
           setPage(1);
         }}
-        className="rounded border border-slate-300 px-2 py-2 text-sm"
+        className="rounded border border-input px-2 py-2 text-sm"
       >
         <option value="">All statuses</option>
         {CRM_STATUSES.map((s) => (
@@ -41,16 +41,16 @@ export function CrmList() {
           </option>
         ))}
       </select>
-      {q.isError && <p className="text-sm text-red-600">{messageOf(q.error)}</p>}
+      {q.isError && <p className="text-sm text-destructive">{messageOf(q.error)}</p>}
       <Card>
-        <ul className="divide-y divide-slate-100 text-sm">
+        <ul className="divide-y divide-border text-sm">
           {q.data?.items.map((e) => (
             <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <span>
-                <Link to={`/crm/${e.id}`} className="font-medium text-blue-600 hover:underline">
+                <Link to={`/crm/${e.id}`} className="font-medium text-primary hover:underline">
                   {e.clientName}
                 </Link>
-                <span className="block text-xs text-slate-500">
+                <span className="block text-xs text-muted-foreground">
                   {all && e.ownerName ? `${e.ownerName} · ` : ""}
                   {e.clientType ?? "No type"} · next follow-up {day(e.followup1Date)}
                 </span>
@@ -66,7 +66,7 @@ export function CrmList() {
             </li>
           ))}
           {q.data?.items.length === 0 && (
-            <li className="py-6 text-center text-slate-500">
+            <li className="py-6 text-center text-muted-foreground">
               No CRM entries yet. They are created when you mark outreach sent.
             </li>
           )}

@@ -64,7 +64,7 @@ export function PointsRules() {
 
   if (!view.data)
     return (
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-muted-foreground">
         {view.isError ? messageOf(view.error) : "Loading..."}
       </p>
     );
@@ -117,7 +117,7 @@ export function PointsRules() {
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-semibold">Points rules</h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-muted-foreground">
           Version {data.version}. Changes apply to future awards. One point is worth{" "}
           {kes.toLocaleString("en-KE")} KES; change the value and expiry in{" "}
           <Link to="/settings" className="underline">
@@ -139,7 +139,7 @@ export function PointsRules() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <h2 className="font-semibold">{scheme.label}</h2>
-                <p className="text-sm text-slate-500">
+                <p className="text-sm text-muted-foreground">
                   {scheme.note} Default: {scheme.key === "workflow" ? "On" : "Off"}.
                 </p>
               </div>
@@ -160,8 +160,8 @@ export function PointsRules() {
             </div>
             {groups.map((group) => (
               <div key={group} className="mt-4">
-                <h3 className="text-sm font-medium text-slate-700">{group}</h3>
-                <div className="mt-2 divide-y divide-slate-100">
+                <h3 className="text-sm font-medium text-foreground/90">{group}</h3>
+                <div className="mt-2 divide-y divide-border">
                   {data.rules
                     .filter((rule) => rule.scheme === scheme.key && rule.group === group)
                     .map((rule) => {
@@ -188,7 +188,7 @@ export function PointsRules() {
                                     : Number(event.target.value),
                               })
                             }
-                            className="rounded border border-slate-300 px-2 py-1 text-sm"
+                            className="rounded border border-input px-2 py-1 text-sm"
                             aria-label={`${rule.label} points`}
                           />
                           <label className="flex items-center gap-1 text-xs">
@@ -215,7 +215,7 @@ export function PointsRules() {
                             />
                             Verify
                           </label>
-                          <span className="text-xs text-slate-500">
+                          <span className="text-xs text-muted-foreground">
                             {(Number.isNaN(points) ? 0 : points * kes).toLocaleString("en-KE")} KES
                           </span>
                         </div>
@@ -237,7 +237,7 @@ export function PointsRules() {
             id="points-reason"
             value={reason}
             onChange={(event) => setReason(event.target.value)}
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded border border-input px-3 py-2 text-sm"
             placeholder="Recorded in rule history and the audit log"
           />
           <div className="mt-3 space-y-2 empty:hidden">
@@ -257,12 +257,12 @@ export function PointsRules() {
       <Card>
         <h2 className="font-semibold">Version history</h2>
         {restore.error && <Alert tone="error">{messageOf(restore.error)}</Alert>}
-        <ul className="mt-3 divide-y divide-slate-100 text-sm">
+        <ul className="mt-3 divide-y divide-border text-sm">
           {versions.data?.map((version) => (
             <li key={version.id} className="flex items-center justify-between gap-3 py-2">
               <span>
                 <b>v{version.versionNo}</b> · {version.reason}
-                <span className="block text-xs text-slate-500">
+                <span className="block text-xs text-muted-foreground">
                   {version.changedByName ?? "System"} ·{" "}
                   {new Date(version.createdAt).toLocaleString("en-KE")}
                 </span>

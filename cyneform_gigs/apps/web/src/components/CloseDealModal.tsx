@@ -54,7 +54,7 @@ export function CloseDealModal({ entry, onClose }: { entry: EntryDetail; onClose
           ) : (
             <>
               <h2 className="font-semibold">Close deal: {entry.clientName}</h2>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-muted-foreground">
                 This ends the entry and calculates your compensation. It cannot be undone.
               </p>
               <label className="block text-sm">
@@ -65,7 +65,7 @@ export function CloseDealModal({ entry, onClose }: { entry: EntryDetail; onClose
                   step="0.01"
                   value={value}
                   onChange={(e) => setValue(e.target.value)}
-                  className="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded border border-input px-3 py-2 text-sm"
                 />
               </label>
               <label className="block text-sm">
@@ -73,7 +73,7 @@ export function CloseDealModal({ entry, onClose }: { entry: EntryDetail; onClose
                 <select
                   value={paid}
                   onChange={(e) => setPaid(e.target.value)}
-                  className="mt-1 w-full rounded border border-slate-300 px-3 py-2 text-sm"
+                  className="mt-1 w-full rounded border border-input px-3 py-2 text-sm"
                 >
                   <option value="">Select...</option>
                   {CLIENT_PAYMENT_STATUSES.map((s) => (

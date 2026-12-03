@@ -24,16 +24,16 @@ export function BarChart({
                 y={height - h}
                 width={Math.max(1, bw - 2)}
                 height={h}
-                className="fill-blue-600"
+                className="fill-primary"
                 rx="1"
               />
             </g>
           );
         })}
-        <text x="0" y={height + 14} className="fill-slate-500 text-[10px]">
+        <text x="0" y={height + 14} className="fill-muted-foreground text-[10px]">
           {data[0]?.x.slice(5)}
         </text>
-        <text x={w} y={height + 14} textAnchor="end" className="fill-slate-500 text-[10px]">
+        <text x={w} y={height + 14} textAnchor="end" className="fill-muted-foreground text-[10px]">
           {data.at(-1)?.x.slice(5)}
         </text>
       </svg>

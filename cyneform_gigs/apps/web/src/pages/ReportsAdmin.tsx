@@ -6,7 +6,7 @@ import { api, apiBlob, messageOf } from "../lib/api";
 
 const k = (n: number) => n.toLocaleString("en-KE", { maximumFractionDigits: 0 });
 const iso = (d: Date) => new Date(d.getTime() + 3 * 3_600_000).toISOString().slice(0, 10);
-const inp = "rounded border border-slate-300 px-2 py-2 text-sm";
+const inp = "rounded border border-input px-2 py-2 text-sm";
 
 export function ReportsAdmin() {
   const today = new Date();
@@ -104,7 +104,7 @@ export function ReportsAdmin() {
       <Card>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="text-xs text-slate-500">
+            <thead className="text-xs text-muted-foreground">
               <tr>
                 <th className="py-1">#</th>
                 <th>BDP</th>
@@ -118,7 +118,7 @@ export function ReportsAdmin() {
             </thead>
             <tbody>
               {report.data?.rows.map((r, i) => (
-                <tr key={r.userId} className="border-t border-slate-100">
+                <tr key={r.userId} className="border-t border-border">
                   <td className="py-1">{i + 1}</td>
                   <td>{r.name}</td>
                   <td className="text-right">{r.outreach}</td>
@@ -132,7 +132,7 @@ export function ReportsAdmin() {
             </tbody>
           </table>
           {report.data?.rows.length === 0 && (
-            <p className="py-4 text-sm text-slate-500">No data for this selection.</p>
+            <p className="py-4 text-sm text-muted-foreground">No data for this selection.</p>
           )}
         </div>
       </Card>
@@ -140,7 +140,7 @@ export function ReportsAdmin() {
         <h2 className="font-semibold">This week's submissions</h2>
         <ul className="mt-2 flex flex-wrap gap-2 text-sm">
           {subs.data?.map((s) => (
-            <li key={s.userId} className="rounded bg-slate-50 px-2 py-1">
+            <li key={s.userId} className="rounded bg-muted/40 px-2 py-1">
               {s.name} <Badge value={s.submitted ? (s.onTime ? "on time" : "late") : "missing"} />
             </li>
           ))}

@@ -39,7 +39,7 @@ export function DataRequests() {
       <select
         value={status}
         onChange={(e) => setStatus(e.target.value)}
-        className="rounded border border-slate-300 px-2 py-2 text-sm"
+        className="rounded border border-input px-2 py-2 text-sm"
       >
         <option value="">All</option>
         {DATA_REQUEST_STATUSES.map((s) => (
@@ -49,7 +49,7 @@ export function DataRequests() {
         ))}
       </select>
       <Card>
-        <ul className="divide-y divide-slate-100 text-sm">
+        <ul className="divide-y divide-border text-sm">
           {list.data?.map((r) => (
             <li key={r.id} className="py-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -58,11 +58,11 @@ export function DataRequests() {
                   <Badge value={r.status.replace("_", " ")} />{" "}
                   {r.overdue && <Badge value="overdue" />}
                 </span>
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-muted-foreground">
                   Due {new Date(r.dueAt).toLocaleDateString("en-KE")}
                 </span>
               </div>
-              <p className="text-slate-600">{r.details}</p>
+              <p className="text-foreground/80">{r.details}</p>
               {(r.status === "open" || r.status === "in_progress") && (
                 <div className="mt-2 flex gap-2">
                   {r.status === "open" && (
@@ -73,12 +73,12 @@ export function DataRequests() {
                 </div>
               )}
               {r.response && (
-                <p className="mt-1 rounded bg-slate-50 p-2 text-xs">Response: {r.response}</p>
+                <p className="mt-1 rounded bg-muted/40 p-2 text-xs">Response: {r.response}</p>
               )}
             </li>
           ))}
           {list.data?.length === 0 && (
-            <li className="py-6 text-center text-slate-500">Nothing here.</li>
+            <li className="py-6 text-center text-muted-foreground">Nothing here.</li>
           )}
         </ul>
       </Card>

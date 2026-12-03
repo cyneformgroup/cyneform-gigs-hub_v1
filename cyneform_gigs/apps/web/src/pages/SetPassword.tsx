@@ -48,7 +48,7 @@ export function SetPassword() {
         <Alert tone="success">Your password is set. You can now sign in.</Alert>
         <Link
           to="/login"
-          className="block text-center text-sm font-medium text-brand-700 hover:underline"
+          className="block text-center text-sm font-medium text-primary hover:underline"
         >
           Go to sign in
         </Link>

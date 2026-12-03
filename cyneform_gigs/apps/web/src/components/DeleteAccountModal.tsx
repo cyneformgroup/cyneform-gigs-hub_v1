@@ -32,8 +32,8 @@ export function DeleteAccountModal({
     del.mutate({ confirm: String(f.get("confirm") ?? ""), reason: String(f.get("reason") ?? "") });
   }
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4">
-      <form onSubmit={onSubmit} className="w-full max-w-lg space-y-3 rounded bg-white p-5 text-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4">
+      <form onSubmit={onSubmit} className="w-full max-w-lg space-y-3 rounded bg-card p-5 text-sm">
         <h2 className="text-lg font-semibold">Delete {name}?</h2>
         <p>
           The account is closed now, personal details are anonymized after the retention period, and
@@ -49,9 +49,9 @@ export function DeleteAccountModal({
           </Alert>
         )}
         {pre.data && pre.data.warnings.length === 0 && (
-          <p className="text-slate-500">No open items found.</p>
+          <p className="text-muted-foreground">No open items found.</p>
         )}
-        {pre.isLoading && <p className="text-slate-500">Loading dependency preview…</p>}
+        {pre.isLoading && <p className="text-muted-foreground">Loading dependency preview…</p>}
         {pre.error && <Alert tone="error">{messageOf(pre.error)}</Alert>}
         {error && <Alert tone="error">{error}</Alert>}
         <label className="block">
@@ -60,7 +60,7 @@ export function DeleteAccountModal({
             name="reason"
             required
             minLength={5}
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+            className="mt-1 w-full rounded border border-input px-3 py-2"
           />
         </label>
         <label className="block">
@@ -69,7 +69,7 @@ export function DeleteAccountModal({
             name="confirm"
             required
             autoComplete="off"
-            className="mt-1 w-full rounded border border-slate-300 px-3 py-2"
+            className="mt-1 w-full rounded border border-input px-3 py-2"
           />
         </label>
         <div className="flex justify-end gap-2">

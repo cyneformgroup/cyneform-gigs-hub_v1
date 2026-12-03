@@ -57,9 +57,26 @@
       "formatter": {
         "enabled": false
       },
-      "includes": ["**/src/components/ui/**/*", "**/globals.css", "**/global.css", "**/*.svg"],
+      "includes": [
+        "**/src/components/ui/**/*",
+        "**/src/components/kit/**/*",
+        "**/globals.css",
+        "**/global.css",
+        "**/index.css",
+        "**/*.svg"
+      ],
       "linter": {
         "enabled": false
+      }
+    },
+    {
+      "includes": ["**/src/components/DataTable.tsx", "**/src/components/LoadingState.tsx"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noArrayIndexKey": "off"
+          }
+        }
       }
     }
   ],
