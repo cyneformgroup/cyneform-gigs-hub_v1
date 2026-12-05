@@ -6,7 +6,7 @@ import { api, messageOf } from "../lib/api";
 import { useAuth } from "../lib/auth";
 
 const k = (n: number) => `${n.toLocaleString("en-KE", { maximumFractionDigits: 2 })} KES`;
-const input = "rounded border border-input px-2 py-2 text-sm";
+const input = "w-full min-w-0 rounded border border-input px-2 py-2 text-sm sm:w-auto";
 export function EquityAdmin() {
   const { can } = useAuth();
   const client = useQueryClient();
@@ -185,7 +185,7 @@ export function EquityAdmin() {
                   {p.vestedPercent}% vested at {k(p.valuation)}
                 </span>
               </span>
-              <span className="flex items-center gap-2">
+              <span className="flex flex-wrap items-center gap-2">
                 <b>{k(p.amount)}</b>
                 <Badge value={p.status} />
                 {can("compensation.manage") && p.status === "pending" && (

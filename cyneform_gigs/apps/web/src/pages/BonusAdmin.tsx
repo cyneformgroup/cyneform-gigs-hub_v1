@@ -64,7 +64,7 @@ export function BonusAdmin() {
           setStatus(e.target.value);
           setPage(1);
         }}
-        className="rounded border border-input px-2 py-2 text-sm"
+        className="w-full max-w-sm rounded border border-input px-2 py-2 text-sm"
       >
         <option value="">All statuses</option>
         {BONUS_STATUSES.map((s) => (
@@ -116,7 +116,7 @@ export function BonusAdmin() {
             <li className="py-6 text-center text-muted-foreground">Nothing here.</li>
           )}
         </ul>
-        <div className="mt-3 flex items-center gap-2 text-sm">
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
           <Button disabled={page <= 1} onClick={() => setPage(page - 1)}>
             Previous
           </Button>
