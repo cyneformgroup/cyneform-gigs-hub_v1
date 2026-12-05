@@ -27,7 +27,9 @@ export function PageHeader({
           </div>
         )}
         <div className="min-w-0 space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">{title}</h1>
+          <h1 className="break-words text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
+            {title}
+          </h1>
           {description && (
             <p className="max-w-prose text-sm text-muted-foreground">{description}</p>
           )}

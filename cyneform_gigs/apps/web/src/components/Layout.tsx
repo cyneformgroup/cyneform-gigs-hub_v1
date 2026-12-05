@@ -281,18 +281,18 @@ export function Layout() {
           <SidebarRail />
         </Sidebar>
         <SidebarInset id="main">
-          <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur md:px-6">
+          <header className="sticky top-0 z-30 flex h-14 min-w-0 shrink-0 items-center gap-2 border-b border-border bg-background/90 px-3 backdrop-blur sm:gap-3 sm:px-4 md:px-6">
             <SidebarTrigger className="text-muted-foreground hover:text-foreground" />
             <div className="h-4 w-px bg-border" aria-hidden="true" />
             <p className="truncate text-sm font-medium text-foreground">
               {current?.label ?? "Overview"}
             </p>
-            <div className="ml-auto flex items-center gap-3">
+            <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
               <EatClock />
               <NotificationBell />
             </div>
           </header>
-          <div className="mx-auto w-full max-w-[1400px] space-y-6 px-4 py-6 md:px-6 lg:px-8">
+          <div className="mx-auto w-full min-w-0 max-w-[1400px] space-y-5 px-3 py-4 sm:space-y-6 sm:px-5 sm:py-6 lg:px-8">
             <ClaimBlock>
               <Outlet />
             </ClaimBlock>
