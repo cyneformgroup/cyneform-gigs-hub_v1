@@ -108,7 +108,7 @@ export function ReviewQueue() {
 
   return (
     <section>
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-semibold">Review requests</h2>
         <select
           aria-label="Filter by status"
@@ -117,7 +117,7 @@ export function ReviewQueue() {
             setStatus(e.target.value as typeof status);
             setPage(1);
           }}
-          className="rounded-md px-2 py-1.5 text-sm capitalize ring-1 ring-slate-300"
+          className="min-h-9 rounded-md px-2 py-1.5 text-sm capitalize ring-1 ring-slate-300"
         >
           <option value="all">All</option>
           {LEAVE_STATUSES.map((s) => (
@@ -144,9 +144,9 @@ export function ReviewQueue() {
             </li>
           )}
         </ul>
-        <div className="flex items-center justify-between border-t border-border p-4 text-sm text-foreground/80">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border p-3 text-sm text-foreground/80 sm:p-4">
           <span>{data?.total ?? 0} requests</span>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>
               Previous
             </Button>

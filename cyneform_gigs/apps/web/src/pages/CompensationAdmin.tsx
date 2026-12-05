@@ -8,7 +8,7 @@ import { api, messageOf } from "../lib/api";
 import { useAuth } from "../lib/auth";
 
 const k = (n: number) => `${n.toLocaleString("en-KE", { maximumFractionDigits: 2 })} KES`;
-const sel = "rounded border border-input px-2 py-2 text-sm";
+const sel = "w-full min-w-0 rounded border border-input px-2 py-2 text-sm sm:w-auto";
 
 export function CompensationAdmin() {
   const { can } = useAuth();
@@ -151,7 +151,7 @@ export function CompensationAdmin() {
             <li className="py-6 text-center text-muted-foreground">Nothing here.</li>
           )}
         </ul>
-        <div className="mt-3 flex items-center gap-2 text-sm">
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
           <Button disabled={page <= 1} onClick={() => setPage(page - 1)}>
             Previous
           </Button>

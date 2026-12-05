@@ -6,14 +6,14 @@ import { Alert, Badge, Button, Card } from "../components/ui";
 import { api, messageOf } from "../lib/api";
 import { useAuth } from "../lib/auth";
 
-const selectClass = "rounded border border-input px-2 py-2 text-sm";
+const selectClass = "w-full min-w-0 rounded border border-input px-2 py-2 text-sm sm:w-auto";
 
 function Entries({ data, actions }: { data?: LedgerPage; actions?: (id: string) => ReactNode }) {
   return (
     <ul className="divide-y divide-border text-sm">
       {data?.items.map((entry) => (
-        <li key={entry.id} className="flex items-center justify-between gap-3 py-2">
-          <span>
+        <li key={entry.id} className="flex flex-wrap items-center justify-between gap-3 py-2">
+          <span className="min-w-0 flex-1">
             <b>{entry.userName ?? "User"}</b> · {entry.ruleLabel}
             <span className="block text-xs text-muted-foreground">
               {entry.leadTitle ? `${entry.leadTitle} · ` : ""}
@@ -21,7 +21,7 @@ function Entries({ data, actions }: { data?: LedgerPage; actions?: (id: string) 
               {entry.note ? ` · ${entry.note}` : ""}
             </span>
           </span>
-          <span className="flex items-center gap-2">
+          <span className="flex flex-wrap items-center gap-2">
             <b>
               {entry.points > 0 ? "+" : ""}
               {entry.points}
@@ -157,7 +157,7 @@ export function PointsAdmin() {
   return (
     <div className="space-y-6">
       <h1 className="text-xl font-semibold">Points admin</h1>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         {tabs.map(([key, label]) => (
           <Button
             key={key}

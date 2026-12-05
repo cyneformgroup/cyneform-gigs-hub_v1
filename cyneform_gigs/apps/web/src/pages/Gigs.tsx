@@ -186,166 +186,287 @@ export function Gigs() {
         </Card>
       )}
 
-      <Card className="overflow-x-auto p-0">
-        <table className="w-full min-w-[900px] text-left text-sm">
-          <thead className="sticky top-0 z-10 bg-card text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-            <tr>
-              {reviewer && (
-                <th scope="col" className="w-12 px-4 py-3">
-                  {reviewable && (
-                    <input
-                      type="checkbox"
-                      aria-label="Select all"
-                      checked={items.length > 0 && picked.size === items.length}
-                      onChange={(e) =>
-                        setPicked(e.target.checked ? new Set(items.map((i) => i.id)) : new Set())
-                      }
-                    />
-                  )}
-                </th>
-              )}
-              <th scope="col" className="px-4 py-3">
-                Gig
-              </th>
-              <th scope="col" className="px-4 py-3">
-                Status
-              </th>
-              <th scope="col" className="px-4 py-3">
-                Date
-              </th>
-              <th scope="col" className="px-4 py-3">
-                Venue
-              </th>
-              <th scope="col" className="px-4 py-3">
-                Category
-              </th>
-              <th scope="col" className="px-4 py-3 text-right">
-                Budget
-              </th>
-              {reviewer && (
-                <th scope="col" className="px-4 py-3">
-                  Source
-                </th>
-              )}
-              <th scope="col" className="px-4 py-3 text-right">
-                Actions
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {items.map((g) => (
-              <Fragment key={g.id}>
-                <tr
-                  className={`align-top transition-colors hover:bg-muted/60 ${g.claimedByMe ? "bg-accent/50" : ""}`}
-                >
-                  {reviewer && (
-                    <td className="px-4 py-3">
-                      {reviewable && (
-                        <input
-                          type="checkbox"
-                          aria-label={`Select ${g.title}`}
-                          checked={picked.has(g.id)}
-                          onChange={() => toggle(g.id)}
-                        />
-                      )}
-                    </td>
-                  )}
-                  <td className="px-4 py-3">
-                    <button
-                      type="button"
-                      className="text-left font-medium text-primary hover:underline focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring"
-                      aria-expanded={open === g.id}
-                      onClick={() => setOpen(open === g.id ? null : g.id)}
-                    >
-                      {g.title}
-                    </button>
-                  </td>
-                  <td className="px-4 py-3">
-                    <StatusPill value={g.status} />
-                  </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-foreground/90">
+      <Card className="overflow-hidden p-0">
+        <div className="divide-y divide-border lg:hidden">
+          {items.map((g) => (
+            <article key={g.id} className={`space-y-3 p-4 ${g.claimedByMe ? "bg-accent/40" : ""}`}>
+              <div className="flex min-w-0 items-start gap-3">
+                {reviewer && reviewable && (
+                  <input
+                    type="checkbox"
+                    aria-label={`Select ${g.title}`}
+                    checked={picked.has(g.id)}
+                    onChange={() => toggle(g.id)}
+                    className="mt-1 size-4 shrink-0 accent-primary"
+                  />
+                )}
+                <div className="min-w-0 flex-1">
+                  <button
+                    type="button"
+                    className="break-words text-left font-semibold text-primary hover:underline focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring"
+                    aria-expanded={open === g.id}
+                    onClick={() => setOpen(open === g.id ? null : g.id)}
+                  >
+                    {g.title}
+                  </button>
+                  <p className="mt-1 text-xs text-muted-foreground">
                     {new Date(g.startsAt).toLocaleString("en-KE", {
                       dateStyle: "medium",
                       timeStyle: "short",
                     })}
-                  </td>
-                  <td className="px-4 py-3 text-foreground/90">{g.venue ?? "—"}</td>
-                  <td className="px-4 py-3 text-foreground/90">{g.category ?? "—"}</td>
-                  <td className="px-4 py-3 text-right tabular-nums">{money(g)}</td>
-                  {reviewer && (
-                    <td className="px-4 py-3 text-foreground/90">{g.sourceName ?? "—"}</td>
-                  )}
-                  <td className="space-x-2 whitespace-nowrap px-4 py-3 text-right">
-                    {canClaim && g.status === "new" && (
-                      <Button
-                        disabled={claim.isPending || hasClaim}
-                        title={hasClaim ? "Finish your current claim first" : undefined}
-                        onClick={() => claim.mutate(g.id)}
+                  </p>
+                </div>
+                <StatusPill value={g.status} />
+              </div>
+              <dl className="grid grid-cols-2 gap-x-3 gap-y-2 pl-7 text-sm">
+                <div className="min-w-0">
+                  <dt className="text-xs text-muted-foreground">Venue</dt>
+                  <dd className="break-words">{g.venue ?? "—"}</dd>
+                </div>
+                <div className="min-w-0">
+                  <dt className="text-xs text-muted-foreground">Category</dt>
+                  <dd className="break-words">{g.category ?? "—"}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted-foreground">Budget</dt>
+                  <dd className="tabular-nums">{money(g)}</dd>
+                </div>
+                {reviewer && (
+                  <div className="min-w-0">
+                    <dt className="text-xs text-muted-foreground">Source</dt>
+                    <dd className="break-words">{g.sourceName ?? "—"}</dd>
+                  </div>
+                )}
+              </dl>
+              <div className="flex flex-wrap items-center gap-2 pl-7">
+                {canClaim && g.status === "new" && (
+                  <Button
+                    disabled={claim.isPending || hasClaim}
+                    title={hasClaim ? "Finish your current claim first" : undefined}
+                    onClick={() => claim.mutate(g.id)}
+                  >
+                    Claim
+                  </Button>
+                )}
+                {g.status === "claimed" && g.claimExpiresAt && (
+                  <>
+                    <span className="text-xs text-muted-foreground">
+                      <Countdown to={g.claimExpiresAt} />
+                    </span>
+                    {g.claimedByMe && (
+                      <Button onClick={() => setOutreachFor(g)}>Mark outreach sent</Button>
+                    )}
+                    {(g.claimedByMe || canAssign) && (
+                      <button
+                        type="button"
+                        className="min-h-9 rounded-lg px-2 text-sm text-destructive hover:bg-destructive/10"
+                        onClick={() => setReleaseFor(g)}
                       >
-                        Claim
-                      </Button>
+                        Release
+                      </button>
                     )}
-                    {g.status === "claimed" && g.claimExpiresAt && (
-                      <>
-                        <span className="text-xs text-muted-foreground">
-                          <Countdown to={g.claimExpiresAt} />
-                        </span>
-                        {g.claimedByMe && (
-                          <Button onClick={() => setOutreachFor(g)}>Mark outreach sent</Button>
-                        )}
-                        {(g.claimedByMe || canAssign) && (
-                          <button
-                            type="button"
-                            className="min-h-9 rounded-lg px-2 text-sm text-destructive hover:bg-destructive/10 hover:underline focus-visible:ring-2 focus-visible:ring-ring"
-                            onClick={() => setReleaseFor(g)}
-                          >
-                            Release
-                          </button>
-                        )}
-                      </>
+                  </>
+                )}
+              </div>
+              {open === g.id && (
+                <div className="space-y-2 rounded-lg bg-muted/40 p-3 text-sm text-foreground/90">
+                  {g.description && <p className="whitespace-pre-line">{g.description}</p>}
+                  <p className="break-words">
+                    {[...g.contacts.emails, ...g.contacts.phones, ...g.contacts.handles].join(
+                      " · ",
+                    ) || "No contacts found"}
+                  </p>
+                  {g.contacts.websites.length > 0 && (
+                    <p className="break-all">{g.contacts.websites.join(" · ")}</p>
+                  )}
+                  <p>
+                    <a
+                      className="text-primary hover:underline"
+                      href={g.eventUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Original listing
+                    </a>
+                    {g.rejectReason && (
+                      <span className="ml-2 text-destructive">Rejected: {g.rejectReason}</span>
                     )}
-                  </td>
-                </tr>
-                {open === g.id && (
-                  <tr className="bg-muted/40">
-                    <td colSpan={cols} className="space-y-2 px-4 py-4 text-sm text-foreground/90">
-                      {g.description && <p className="whitespace-pre-line">{g.description}</p>}
-                      <p>
-                        {[...g.contacts.emails, ...g.contacts.phones, ...g.contacts.handles].join(
-                          " · ",
-                        ) || "No contacts found"}
-                      </p>
-                      {g.contacts.websites.length > 0 && <p>{g.contacts.websites.join(" · ")}</p>}
-                      <p>
-                        <a
-                          className="text-primary hover:underline"
-                          href={g.eventUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                  </p>
+                </div>
+              )}
+            </article>
+          ))}
+          {items.length === 0 && (
+            <p className="px-4 py-8 text-center text-sm text-muted-foreground">
+              {reviewer
+                ? "Nothing here."
+                : "No gigs are available right now. Please check back soon."}
+            </p>
+          )}
+        </div>
+        <div className="hidden overflow-x-auto lg:block">
+          <table className="w-full min-w-[900px] text-left text-sm">
+            <thead className="sticky top-0 z-10 bg-card text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+              <tr>
+                {reviewer && (
+                  <th scope="col" className="w-12 px-4 py-3">
+                    {reviewable && (
+                      <input
+                        type="checkbox"
+                        aria-label="Select all"
+                        checked={items.length > 0 && picked.size === items.length}
+                        onChange={(e) =>
+                          setPicked(e.target.checked ? new Set(items.map((i) => i.id)) : new Set())
+                        }
+                      />
+                    )}
+                  </th>
+                )}
+                <th scope="col" className="px-4 py-3">
+                  Gig
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  Status
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  Date
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  Venue
+                </th>
+                <th scope="col" className="px-4 py-3">
+                  Category
+                </th>
+                <th scope="col" className="px-4 py-3 text-right">
+                  Budget
+                </th>
+                {reviewer && (
+                  <th scope="col" className="px-4 py-3">
+                    Source
+                  </th>
+                )}
+                <th scope="col" className="px-4 py-3 text-right">
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {items.map((g) => (
+                <Fragment key={g.id}>
+                  <tr
+                    className={`align-top transition-colors hover:bg-muted/60 ${g.claimedByMe ? "bg-accent/50" : ""}`}
+                  >
+                    {reviewer && (
+                      <td className="px-4 py-3">
+                        {reviewable && (
+                          <input
+                            type="checkbox"
+                            aria-label={`Select ${g.title}`}
+                            checked={picked.has(g.id)}
+                            onChange={() => toggle(g.id)}
+                          />
+                        )}
+                      </td>
+                    )}
+                    <td className="px-4 py-3">
+                      <button
+                        type="button"
+                        className="text-left font-medium text-primary hover:underline focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring"
+                        aria-expanded={open === g.id}
+                        onClick={() => setOpen(open === g.id ? null : g.id)}
+                      >
+                        {g.title}
+                      </button>
+                    </td>
+                    <td className="px-4 py-3">
+                      <StatusPill value={g.status} />
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3 text-foreground/90">
+                      {new Date(g.startsAt).toLocaleString("en-KE", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      })}
+                    </td>
+                    <td className="px-4 py-3 text-foreground/90">{g.venue ?? "—"}</td>
+                    <td className="px-4 py-3 text-foreground/90">{g.category ?? "—"}</td>
+                    <td className="px-4 py-3 text-right tabular-nums">{money(g)}</td>
+                    {reviewer && (
+                      <td className="px-4 py-3 text-foreground/90">{g.sourceName ?? "—"}</td>
+                    )}
+                    <td className="space-x-2 whitespace-nowrap px-4 py-3 text-right">
+                      {canClaim && g.status === "new" && (
+                        <Button
+                          disabled={claim.isPending || hasClaim}
+                          title={hasClaim ? "Finish your current claim first" : undefined}
+                          onClick={() => claim.mutate(g.id)}
                         >
-                          Original listing
-                        </a>
-                        {g.rejectReason && (
-                          <span className="ml-3 text-destructive">Rejected: {g.rejectReason}</span>
-                        )}
-                      </p>
+                          Claim
+                        </Button>
+                      )}
+                      {g.status === "claimed" && g.claimExpiresAt && (
+                        <>
+                          <span className="text-xs text-muted-foreground">
+                            <Countdown to={g.claimExpiresAt} />
+                          </span>
+                          {g.claimedByMe && (
+                            <Button onClick={() => setOutreachFor(g)}>Mark outreach sent</Button>
+                          )}
+                          {(g.claimedByMe || canAssign) && (
+                            <button
+                              type="button"
+                              className="min-h-9 rounded-lg px-2 text-sm text-destructive hover:bg-destructive/10 hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+                              onClick={() => setReleaseFor(g)}
+                            >
+                              Release
+                            </button>
+                          )}
+                        </>
+                      )}
                     </td>
                   </tr>
-                )}
-              </Fragment>
-            ))}
-            {items.length === 0 && (
-              <tr>
-                <td colSpan={cols} className="px-4 py-8 text-center text-muted-foreground">
-                  {reviewer
-                    ? "Nothing here."
-                    : "No gigs are available right now. Please check back soon."}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-        <div className="flex items-center justify-between border-t border-border px-4 py-3 text-xs text-muted-foreground">
+                  {open === g.id && (
+                    <tr className="bg-muted/40">
+                      <td colSpan={cols} className="space-y-2 px-4 py-4 text-sm text-foreground/90">
+                        {g.description && <p className="whitespace-pre-line">{g.description}</p>}
+                        <p>
+                          {[...g.contacts.emails, ...g.contacts.phones, ...g.contacts.handles].join(
+                            " · ",
+                          ) || "No contacts found"}
+                        </p>
+                        {g.contacts.websites.length > 0 && <p>{g.contacts.websites.join(" · ")}</p>}
+                        <p>
+                          <a
+                            className="text-primary hover:underline"
+                            href={g.eventUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Original listing
+                          </a>
+                          {g.rejectReason && (
+                            <span className="ml-3 text-destructive">
+                              Rejected: {g.rejectReason}
+                            </span>
+                          )}
+                        </p>
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              ))}
+              {items.length === 0 && (
+                <tr>
+                  <td colSpan={cols} className="px-4 py-8 text-center text-muted-foreground">
+                    {reviewer
+                      ? "Nothing here."
+                      : "No gigs are available right now. Please check back soon."}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-3 py-3 text-xs text-muted-foreground sm:px-4">
           <span>{gigs.data?.total ?? 0} gigs</span>
           <span className="flex items-center gap-2">
             <button

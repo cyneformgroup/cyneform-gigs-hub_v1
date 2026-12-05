@@ -146,82 +146,135 @@ export function Users() {
         )}
 
         {data && (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[700px] text-left text-sm">
-              <thead className="border-b border-border text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
-                <tr>
-                  <th scope="col" className="px-4 py-3">
-                    Name
-                  </th>
-                  <th scope="col" className="px-4 py-3">
-                    ID
-                  </th>
-                  <th scope="col" className="px-4 py-3">
-                    Role
-                  </th>
-                  <th scope="col" className="px-4 py-3">
-                    Status
-                  </th>
-                  <th scope="col" className="px-4 py-3">
-                    Last sign-in
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {data.items.map((u) => (
-                  <tr key={u.id} className="transition-colors hover:bg-muted/60">
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <UserAvatar name={u.fullName} size="sm" />
-                        <div className="min-w-0">
-                          <Link
-                            to={`/users/${u.id}`}
-                            className="font-medium text-primary hover:underline focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring"
-                          >
-                            {u.fullName}
-                          </Link>
-                          <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                            <Mail className="size-3 shrink-0" aria-hidden="true" />
-                            <span className="truncate">{u.businessEmail}</span>
-                          </p>
-                        </div>
+          <>
+            <ul className="divide-y divide-border lg:hidden">
+              {data.items.map((u) => (
+                <li key={u.id} className="flex min-w-0 items-start gap-3 p-4">
+                  <UserAvatar name={u.fullName} size="sm" />
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div className="min-w-0">
+                      <Link
+                        to={`/users/${u.id}`}
+                        className="break-words font-medium text-primary hover:underline"
+                      >
+                        {u.fullName}
+                      </Link>
+                      <p className="break-all text-xs text-muted-foreground">{u.businessEmail}</p>
+                    </div>
+                    <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+                      <div className="min-w-0">
+                        <dt className="text-muted-foreground">Contractor ID</dt>
+                        <dd className="break-all font-mono">{u.contractorNumber}</dd>
                       </div>
-                    </td>
-                    <td className="px-4 py-3 font-mono text-xs tabular-nums">
-                      {u.contractorNumber}
-                    </td>
-                    <td className="px-4 py-3">
-                      <Badge value={u.role} />
-                    </td>
-                    <td className="px-4 py-3">
-                      <StatusPill value={u.passwordSet ? u.status : "pending"} />
-                    </td>
-                    <td className="px-4 py-3 text-muted-foreground">
-                      {u.lastLoginAt
-                        ? new Date(u.lastLoginAt).toLocaleString("en-KE", {
-                            timeZone: "Africa/Nairobi",
-                            dateStyle: "medium",
-                            timeStyle: "short",
-                          })
-                        : "Never"}
-                    </td>
-                  </tr>
-                ))}
-                {data.items.length === 0 && (
+                      <div>
+                        <dt className="text-muted-foreground">Role</dt>
+                        <dd className="mt-0.5">
+                          <Badge value={u.role} />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-muted-foreground">Status</dt>
+                        <dd className="mt-0.5">
+                          <StatusPill value={u.passwordSet ? u.status : "pending"} />
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-muted-foreground">Last sign-in</dt>
+                        <dd className="break-words">
+                          {u.lastLoginAt
+                            ? new Date(u.lastLoginAt).toLocaleString("en-KE", {
+                                timeZone: "Africa/Nairobi",
+                                dateStyle: "medium",
+                                timeStyle: "short",
+                              })
+                            : "Never"}
+                        </dd>
+                      </div>
+                    </dl>
+                  </div>
+                </li>
+              ))}
+              {data.items.length === 0 && (
+                <li className="p-6 text-center text-sm text-muted-foreground">No users found.</li>
+              )}
+            </ul>
+            <div className="hidden overflow-x-auto lg:block">
+              <table className="w-full min-w-[700px] text-left text-sm">
+                <thead className="border-b border-border text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
                   <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
-                      No users found.
-                    </td>
+                    <th scope="col" className="px-4 py-3">
+                      Name
+                    </th>
+                    <th scope="col" className="px-4 py-3">
+                      ID
+                    </th>
+                    <th scope="col" className="px-4 py-3">
+                      Role
+                    </th>
+                    <th scope="col" className="px-4 py-3">
+                      Status
+                    </th>
+                    <th scope="col" className="px-4 py-3">
+                      Last sign-in
+                    </th>
                   </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {data.items.map((u) => (
+                    <tr key={u.id} className="transition-colors hover:bg-muted/60">
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-3">
+                          <UserAvatar name={u.fullName} size="sm" />
+                          <div className="min-w-0">
+                            <Link
+                              to={`/users/${u.id}`}
+                              className="font-medium text-primary hover:underline focus-visible:rounded-sm focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                              {u.fullName}
+                            </Link>
+                            <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                              <Mail className="size-3 shrink-0" aria-hidden="true" />
+                              <span className="truncate">{u.businessEmail}</span>
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 font-mono text-xs tabular-nums">
+                        {u.contractorNumber}
+                      </td>
+                      <td className="px-4 py-3">
+                        <Badge value={u.role} />
+                      </td>
+                      <td className="px-4 py-3">
+                        <StatusPill value={u.passwordSet ? u.status : "pending"} />
+                      </td>
+                      <td className="px-4 py-3 text-muted-foreground">
+                        {u.lastLoginAt
+                          ? new Date(u.lastLoginAt).toLocaleString("en-KE", {
+                              timeZone: "Africa/Nairobi",
+                              dateStyle: "medium",
+                              timeStyle: "short",
+                            })
+                          : "Never"}
+                      </td>
+                    </tr>
+                  ))}
+                  {data.items.length === 0 && (
+                    <tr>
+                      <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
+                        No users found.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
 
-        <div className="flex items-center justify-between border-t border-border p-4 text-sm text-foreground/80">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border p-3 text-sm text-foreground/80 sm:p-4">
           <span>{data?.total ?? 0} people</span>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>
               Previous
             </Button>

@@ -138,12 +138,28 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    min-width: 320px;
+    overflow-x: clip;
+  }
   body {
     @apply bg-background text-foreground font-sans antialiased;
     font-feature-settings: "cv11", "ss01";
+    min-width: 320px;
+    overflow-x: clip;
   }
-  html {
+  html,
+  body,
+  #root {
     @apply font-sans;
+    min-height: 100%;
+  }
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
