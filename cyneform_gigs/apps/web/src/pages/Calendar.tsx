@@ -6,7 +6,7 @@ import { Alert, Badge, Button, Card } from "../components/ui";
 import { api, messageOf } from "../lib/api";
 import { useAuth } from "../lib/auth";
 
-const field = "w-full rounded border border-input px-3 py-2 text-sm";
+const field = "min-w-0 w-full rounded border border-input px-3 py-2 text-sm";
 const when = (iso: string) =>
   new Date(iso).toLocaleString("en-KE", {
     timeZone: "Africa/Nairobi",
@@ -153,13 +153,15 @@ export function Calendar() {
                 />
               </label>
             )}
-            <fieldset className="sm:col-span-2 text-sm">
-              <label className="mr-4">
-                <input type="radio" name="audience" value="all" defaultChecked /> All active BDPs
-              </label>
-              <label>
-                <input type="radio" name="audience" value="selected" /> Selected BDPs
-              </label>
+            <fieldset className="min-w-0 text-sm sm:col-span-2">
+              <div className="flex flex-wrap gap-x-4 gap-y-2">
+                <label className="inline-flex min-h-9 items-center gap-2">
+                  <input type="radio" name="audience" value="all" defaultChecked /> All active BDPs
+                </label>
+                <label className="inline-flex min-h-9 items-center gap-2">
+                  <input type="radio" name="audience" value="selected" /> Selected BDPs
+                </label>
+              </div>
               <div className="mt-2 grid max-h-36 gap-1 overflow-auto sm:grid-cols-2">
                 {bdps.data?.map((b) => (
                   <label key={b.id}>
@@ -169,7 +171,9 @@ export function Calendar() {
               </div>
             </fieldset>
             <div className="sm:col-span-2">
-              <Button disabled={create.isPending}>Schedule and notify</Button>
+              <Button className="w-full sm:w-auto" disabled={create.isPending}>
+                Schedule and notify
+              </Button>
             </div>
           </form>
         </Card>
@@ -182,9 +186,9 @@ export function Calendar() {
             const active =
               !m.cancelled && now >= start && now <= start + (m.durationMin + 30) * 60_000;
             return (
-              <li key={m.id} className="py-3 text-sm">
+              <li key={m.id} className="min-w-0 py-3 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span>
+                  <span className="min-w-0 flex-1">
                     <b>{m.title}</b> {m.cancelled && <Badge value="cancelled" />}
                     <span className="block text-xs text-muted-foreground">
                       {when(m.startsAt)} EAT · {m.durationMin} min

@@ -145,7 +145,7 @@ export function Dashboard() {
   return (
     <div className="space-y-6">
       <PageHeader title="Dashboard" description="A live overview of your team’s performance." />
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="grid min-w-0 grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
         {tiles.map(({ label, icon, getValue }) => (
           <StatTile
             key={label}
@@ -199,13 +199,16 @@ export function Dashboard() {
           <h2 className="font-semibold text-foreground">Top performers, 30 days</h2>
           <ol className="mt-3 space-y-3">
             {d.top.map((performer, index) => (
-              <li key={performer.name} className="flex items-center gap-3 text-sm">
+              <li
+                key={performer.name}
+                className="flex min-w-0 flex-wrap items-center gap-3 text-sm"
+              >
                 <span className="w-5 text-right text-xs tabular-nums text-muted-foreground">
                   {index + 1}
                 </span>
                 <UserAvatar name={performer.name} size="sm" />
                 <span className="min-w-0 flex-1 truncate font-medium">{performer.name}</span>
-                <span className="shrink-0 text-right text-xs tabular-nums text-muted-foreground">
+                <span className="w-full pl-8 text-left text-xs tabular-nums text-muted-foreground sm:ml-auto sm:w-auto sm:pl-0 sm:text-right">
                   {k(performer.revenue)} KES · {k(performer.points)} pts
                 </span>
               </li>
