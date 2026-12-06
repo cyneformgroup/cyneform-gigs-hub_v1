@@ -169,10 +169,10 @@ export function AuthShell({
     <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
       <div className="w-full max-w-sm space-y-6">
         <div className="flex flex-col items-center gap-2 text-center">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-primary/15 text-base font-bold text-primary ring-1 ring-primary/25">
-            C
-          </div>
-          <p className="text-lg font-semibold tracking-tight text-foreground">CyneForm Leads</p>
+          <img src="/logo.png" alt="CyneForm Leads" className="size-20 rounded-xl object-contain" />
+          <p className="text-lg font-semibold tracking-tight text-foreground">
+            CyneForm Group Gigs Hub
+          </p>
         </div>
         <div className="rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm">
           <h1 className="text-xl font-semibold tracking-tight text-foreground">{title}</h1>
