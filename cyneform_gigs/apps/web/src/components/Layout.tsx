@@ -62,7 +62,12 @@ import { NotificationBell } from "./NotificationBell";
 
 const nav = [
   { to: "/dashboard", label: "Dashboard", end: true, any: ["dashboard.view"] },
-  { to: "/reports", label: "Weekly report", end: true, any: ["reports.submit_own"] },
+  {
+    to: "/reports",
+    label: "Weekly report",
+    end: true,
+    any: ["reports.submit_own"],
+  },
   { to: "/reports/admin", label: "Reports", any: ["reports.view_all"] },
   { to: "/privacy", label: "Privacy", any: ["privacy.self"] },
   { to: "/privacy/requests", label: "Data requests", any: ["privacy.manage"] },
@@ -80,8 +85,17 @@ const nav = [
   { to: "/training", label: "Training", any: ["training.view"] },
   { to: "/calendar", label: "Calendar", any: ["calendar.view"] },
   { to: "/crm", label: "CRM", any: ["crm.view_own", "crm.view_all"] },
-  { to: "/compensation", label: "My compensation", end: true, any: ["compensation.view_own"] },
-  { to: "/compensation/admin", label: "Compensation admin", any: ["compensation.view_all"] },
+  {
+    to: "/compensation",
+    label: "My compensation",
+    end: true,
+    any: ["compensation.view_own"],
+  },
+  {
+    to: "/compensation/admin",
+    label: "Compensation admin",
+    any: ["compensation.view_all"],
+  },
   { to: "/rewards/bonus", label: "Performance bonus", any: ["bonus.view_all"] },
   { to: "/rewards/equity", label: "Phantom equity", any: ["equity.view_all"] },
   { to: "/points", label: "My points", end: true, any: ["points.view_own"] },
@@ -195,14 +209,16 @@ export function Layout() {
         <Sidebar collapsible="icon">
           <SidebarHeader className="border-b border-sidebar-border">
             <div className="flex h-12 items-center gap-2.5 px-2">
-              <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary/15 text-sm font-bold text-sidebar-primary ring-1 ring-sidebar-primary/25">
-                C
-              </div>
+              <img
+                src="/logo.png"
+                alt="CyneForm Leads"
+                className="size-8 shrink-0 rounded-lg object-contain"
+              />
               <div className="min-w-0 group-data-[collapsible=icon]:hidden">
                 <p className="truncate text-sm font-semibold text-sidebar-foreground">
-                  CyneForm Leads
+                  CyneForm Group
                 </p>
-                <p className="truncate text-[11px] text-sidebar-foreground/60">Operations hub</p>
+                <p className="truncate text-[11px] text-sidebar-foreground/60">Gigs hub</p>
               </div>
             </div>
           </SidebarHeader>
