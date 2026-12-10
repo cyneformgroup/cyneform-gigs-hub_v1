@@ -9,6 +9,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "bullmq": "^5.0.0"
+    "bullmq": "^6.7.13"
   }
 }
