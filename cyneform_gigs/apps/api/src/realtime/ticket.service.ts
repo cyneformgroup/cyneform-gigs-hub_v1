@@ -8,17 +8,19 @@ export class TicketService implements OnModuleDestroy {
     maxRetriesPerRequest: 2,
   });
 
-  async issue(userId: string, live: boolean): Promise<string> {
+  async issue(userId: string, access: { sources: boolean; gigs: boolean }): Promise<string> {
     const ticket = randomBytes(24).toString("base64url");
-    await this.redis.set(`rt:ticket:${ticket}`, JSON.stringify({ userId, live }), "EX", 30);
+    await this.redis.set(`rt:ticket:${ticket}`, JSON.stringify({ userId, ...access }), "EX", 30);
     return ticket;
   }
 
-  async consume(ticket: string): Promise<{ userId: string; live: boolean } | null> {
+  async consume(
+    ticket: string,
+  ): Promise<{ userId: string; sources: boolean; gigs: boolean } | null> {
     const raw = await this.redis.getdel(`rt:ticket:${ticket}`);
     if (!raw) return null;
     try {
-      return JSON.parse(raw) as { userId: string; live: boolean };
+      return JSON.parse(raw) as { userId: string; sources: boolean; gigs: boolean };
     } catch {
       return null;
     }

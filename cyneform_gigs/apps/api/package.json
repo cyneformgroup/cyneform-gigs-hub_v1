@@ -18,6 +18,7 @@
   "dependencies": {
     "@cyneform/db": "workspace:*",
     "@cyneform/queue": "workspace:*",
+    "@cyneform/scraper": "workspace:*",
     "@cyneform/types": "workspace:*",
     "@cyneform/validators": "workspace:*",
     "@nestjs/common": "^12.6.3",

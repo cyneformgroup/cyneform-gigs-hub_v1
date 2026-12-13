@@ -83,7 +83,7 @@ export class ClaimsService implements OnModuleDestroy {
         }
         if (status !== "new")
           throw conflict("ALREADY_CLAIMED", "Lead was claimed by another user. Please refresh.");
-        if (lead.startsAt <= now)
+        if (lead.startsAt && lead.startsAt <= now)
           throw badRequest("EVENT_STARTED", "This event has already started.");
 
         const [mine] = await tx
@@ -226,7 +226,7 @@ export class ClaimsService implements OnModuleDestroy {
       leadId: l.id,
       title: l.title,
       venue: l.venue,
-      startsAt: l.startsAt.toISOString(),
+      startsAt: (l.startsAt ?? l.deadlineAt ?? l.postedAt ?? l.createdAt).toISOString(),
       eventUrl: l.eventUrl,
       claimedAt: c.claimedAt.toISOString(),
       expiresAt: c.expiresAt.toISOString(),

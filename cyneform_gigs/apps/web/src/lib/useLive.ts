@@ -80,3 +80,15 @@ export function useLiveNotifications() {
     };
   }, [queryClient]);
 }
+
+export function useOpportunityLive() {
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    const socket = getSocket();
+    const onCreated = () => void queryClient.invalidateQueries({ queryKey: ["gigs"] });
+    socket.on("opportunity.created", onCreated);
+    return () => {
+      socket.off("opportunity.created", onCreated);
+    };
+  }, [queryClient]);
+}

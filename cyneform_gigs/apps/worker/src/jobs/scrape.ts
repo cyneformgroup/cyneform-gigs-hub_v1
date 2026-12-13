@@ -20,6 +20,7 @@ import { env } from "../env";
 import { emit } from "../events";
 import { notifyAdmins } from "../notify";
 import { publish, throttledProgress } from "../progress";
+import { previewOpportunitySource, runOpportunitySource } from "./opportunity-run";
 
 async function tuning(maxPages?: number | null, onPage?: Tuning["onPage"]): Promise<Tuning> {
   return {
@@ -43,6 +44,9 @@ export async function processScrape(job: Job<ScrapeJob>) {
 
 async function preview(raw: unknown): Promise<PreviewResult> {
   const input = SourceInputSchema.parse(raw);
+  if (["feed", "api", "ocds", "watch"].includes(input.connector ?? "")) {
+    return previewOpportunitySource(input);
+  }
   const t = await tuning();
   const r = await runSource(
     {
@@ -77,6 +81,16 @@ async function runSourceJob(sourceId: string, trigger: "schedule" | "manual", by
     .where(and(eq(leadSources.id, sourceId), isNull(leadSources.deletedAt)))
     .limit(1);
   if (!src) return { skipped: "source not found" };
+  if (src.connector === "manual" || src.connector === "email") {
+    return { skipped: "Manual and email sources are ingested through their dedicated workflows" };
+  }
+  if (
+    src.connector !== "manual" &&
+    src.connector !== "email" &&
+    (src.automationAllowed !== "yes" || !src.tosCheckedAt)
+  ) {
+    return { skipped: "Terms not confirmed for this source" };
+  }
 
   const recent = new Date(Date.now() - 30 * 60_000);
   const [busy] = await db
@@ -99,6 +113,9 @@ async function runSourceJob(sourceId: string, trigger: "schedule" | "manual", by
   publish({ type: "run.started", runId, sourceId, sourceName: src.name, trigger });
 
   try {
+    if (["feed", "api", "ocds", "watch"].includes(src.connector)) {
+      return await runOpportunitySource(src, runId);
+    }
     const filters = JSON.parse(src.filters) as {
       include: string[];
       exclude: string[];

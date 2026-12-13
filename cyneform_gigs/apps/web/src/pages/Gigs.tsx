@@ -5,10 +5,12 @@ import { Countdown, useMyClaims } from "../components/ClaimBlock";
 import { OutreachModal } from "../components/OutreachModal";
 import { PageHeader } from "../components/PageHeader";
 import { ConfirmDialog } from "../components/PromptDialog";
+import { QuickAddDialog } from "../components/QuickAddDialog";
 import { StatusPill } from "../components/StatusPill";
 import { Alert, Button, Card } from "../components/ui";
 import { api, messageOf } from "../lib/api";
 import { useAuth } from "../lib/auth";
+import { useOpportunityLive } from "../lib/useLive";
 
 const TABS = [
   ["pending_review", "Pending review"],
@@ -23,6 +25,7 @@ const money = (g: GigItem) =>
   g.budget != null ? `${g.currency ?? ""} ${g.budget.toLocaleString()}`.trim() : "—";
 
 export function Gigs() {
+  useOpportunityLive();
   const { can } = useAuth();
   const reviewer = can("gigs.review");
   const canClaim = can("gigs.claim");
@@ -31,6 +34,11 @@ export function Gigs() {
   const [status, setStatus] = useState<string>(reviewer ? "pending_review" : "new");
   const [search, setSearch] = useState("");
   const [q, setQ] = useState("");
+  const [kind, setKind] = useState("");
+  const [eligibility, setEligibility] = useState("");
+  const [minScore, setMinScore] = useState(0);
+  const [closingWithinDays, setClosingWithinDays] = useState("");
+  const [sort, setSort] = useState("priority");
   const [page, setPage] = useState(1);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [open, setOpen] = useState<string | null>(null);
@@ -38,15 +46,16 @@ export function Gigs() {
   const [msg, setMsg] = useState<string | null>(null);
   const [outreachFor, setOutreachFor] = useState<GigItem | null>(null);
   const [releaseFor, setReleaseFor] = useState<GigItem | null>(null);
+  const [quickAddOpen, setQuickAddOpen] = useState(false);
 
   const myClaims = useMyClaims();
   const hasClaim = (myClaims.data?.length ?? 0) > 0;
 
   const gigs = useQuery({
-    queryKey: ["gigs", status, q, page],
+    queryKey: ["gigs", status, q, kind, eligibility, minScore, closingWithinDays, sort, page],
     queryFn: () =>
       api<GigPage>(
-        `/gigs?${new URLSearchParams({ status, page: String(page), ...(q ? { search: q } : {}) })}`,
+        `/gigs?${new URLSearchParams({ status, page: String(page), sort, minScore: String(minScore), ...(q ? { search: q } : {}), ...(kind ? { kind } : {}), ...(eligibility ? { eligibility } : {}), ...(closingWithinDays ? { closingWithinDays } : {}) })}`,
       ),
     placeholderData: keepPreviousData,
     refetchInterval: 30_000,
@@ -108,6 +117,9 @@ export function Gigs() {
             ? "Review what the hunter found. Approving publishes gigs and notifies admins and BDPs."
             : "Claim a gig, then send your outreach before the timer ends."
         }
+        actions={
+          canClaim ? <Button onClick={() => setQuickAddOpen(true)}>Quick Add</Button> : undefined
+        }
       />
 
       {reviewer && (
@@ -150,6 +162,77 @@ export function Gigs() {
           onChange={(e) => setSearch(e.target.value)}
         />
         <Button type="submit">Search</Button>
+        <select
+          className={input}
+          aria-label="Opportunity kind"
+          value={kind}
+          onChange={(e) => {
+            setKind(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">All kinds</option>
+          <option value="tender">Tender</option>
+          <option value="freelance">Freelance</option>
+          <option value="job">Job</option>
+          <option value="event">Event</option>
+          <option value="signal">Signal</option>
+        </select>
+        <select
+          className={input}
+          aria-label="Eligibility"
+          value={eligibility}
+          onChange={(e) => {
+            setEligibility(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">Any eligibility</option>
+          <option value="kenya">Kenya</option>
+          <option value="east_africa">East Africa</option>
+          <option value="africa">Africa</option>
+          <option value="worldwide">Worldwide</option>
+          <option value="restricted">Restricted</option>
+          <option value="unknown">Unknown</option>
+        </select>
+        <select
+          className={input}
+          aria-label="Closing window"
+          value={closingWithinDays}
+          onChange={(e) => {
+            setClosingWithinDays(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">Any deadline</option>
+          <option value="3">Closes in 3 days</option>
+          <option value="7">7 days</option>
+          <option value="14">14 days</option>
+          <option value="30">30 days</option>
+        </select>
+        <label className="flex items-center gap-2 rounded-md border border-input px-3 text-xs">
+          Minimum score{" "}
+          <input
+            aria-label="Minimum score"
+            type="range"
+            min="0"
+            max="100"
+            value={minScore}
+            onChange={(e) => setMinScore(Number(e.target.value))}
+          />{" "}
+          {minScore}
+        </label>
+        <select
+          className={input}
+          aria-label="Sort opportunities"
+          value={sort}
+          onChange={(e) => setSort(e.target.value)}
+        >
+          <option value="priority">Best match</option>
+          <option value="deadline">Closing soon</option>
+          <option value="posted">Newest</option>
+          <option value="score">Highest score</option>
+        </select>
       </form>
 
       <div className="mt-4 space-y-2 empty:hidden">
@@ -377,15 +460,58 @@ export function Gigs() {
                       >
                         {g.title}
                       </button>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
+                        <span className="rounded-full bg-accent px-2 py-0.5 capitalize text-accent-foreground">
+                          {g.kind}
+                        </span>
+                        {g.categories?.map((category) => (
+                          <span
+                            key={category}
+                            className="rounded-full border border-border px-2 py-0.5 text-muted-foreground"
+                          >
+                            {category.replaceAll("_", " ")}
+                          </span>
+                        ))}
+                        <span
+                          className={`rounded-full px-2 py-0.5 font-semibold ${g.relevanceScore >= 70 ? "bg-emerald-100 text-emerald-800" : g.relevanceScore >= 40 ? "bg-amber-100 text-amber-800" : "bg-muted text-muted-foreground"}`}
+                          title={g.scoreReasons?.map((x) => `${x.term}: ${x.points}`).join(" · ")}
+                        >
+                          {g.relevanceScore} match
+                        </span>
+                        <span className="rounded-full border border-border px-2 py-0.5">
+                          {g.eligibility.replaceAll("_", " ")}
+                        </span>
+                        {g.sourceAttribution && (
+                          <a
+                            href={g.applyUrl ?? g.eventUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-primary underline"
+                          >
+                            {g.sourceAttribution}
+                          </a>
+                        )}
+                      </div>
                     </td>
                     <td className="px-4 py-3">
                       <StatusPill value={g.status} />
                     </td>
                     <td className="whitespace-nowrap px-4 py-3 text-foreground/90">
-                      {new Date(g.startsAt).toLocaleString("en-KE", {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                      })}
+                      {g.kind === "event" ? "Starts " : g.deadlineAt ? "Closes " : "Posted "}
+                      {new Date(
+                        g.kind === "event"
+                          ? g.startsAt
+                          : (g.deadlineAt ?? g.postedAt ?? g.startsAt),
+                      ).toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short" })}
+                      {g.deadlineAt && (
+                        <span
+                          className={`mt-1 block text-xs ${new Date(g.deadlineAt).getTime() - Date.now() < 48 * 60 * 60 * 1000 ? "font-semibold text-destructive" : "text-muted-foreground"}`}
+                        >
+                          {new Date(g.deadlineAt).getTime() < Date.now()
+                            ? "Closed"
+                            : `Closes in ${Math.max(1, Math.ceil((new Date(g.deadlineAt).getTime() - Date.now()) / 86_400_000))} days`}
+                        </span>
+                      )}
                     </td>
                     <td className="px-4 py-3 text-foreground/90">{g.venue ?? "—"}</td>
                     <td className="px-4 py-3 text-foreground/90">{g.category ?? "—"}</td>
@@ -433,6 +559,39 @@ export function Gigs() {
                             " · ",
                           ) || "No contacts found"}
                         </p>
+                        <p>
+                          {g.organization ?? g.clientName ?? "Organization not listed"}
+                          {g.budgetMin != null || g.budgetMax != null
+                            ? ` · ${g.budgetCurrency ?? ""} ${g.budgetMin ?? "?"}${g.budgetMax != null && g.budgetMax !== g.budgetMin ? `–${g.budgetMax}` : ""}`
+                            : ""}
+                        </p>
+                        {g.sourceAttribution && (
+                          <p>
+                            <a
+                              className="text-primary hover:underline"
+                              href={g.applyUrl ?? g.eventUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              Source: {g.sourceAttribution}
+                            </a>
+                          </p>
+                        )}
+                        {g.scoreReasons?.length ? (
+                          <details>
+                            <summary className="cursor-pointer text-xs text-muted-foreground">
+                              Why this score?
+                            </summary>
+                            <ul className="mt-1 text-xs">
+                              {g.scoreReasons.map((r) => (
+                                <li key={`${r.term}-${r.points}`}>
+                                  {r.term}: {r.points > 0 ? "+" : ""}
+                                  {r.points}
+                                </li>
+                              ))}
+                            </ul>
+                          </details>
+                        ) : null}
                         {g.contacts.websites.length > 0 && <p>{g.contacts.websites.join(" · ")}</p>}
                         <p>
                           <a
@@ -492,6 +651,7 @@ export function Gigs() {
         </div>
       </Card>
       {outreachFor && <OutreachModal gig={outreachFor} onClose={() => setOutreachFor(null)} />}
+      <QuickAddDialog open={quickAddOpen} onOpenChange={setQuickAddOpen} />
       <ConfirmDialog
         open={releaseFor !== null}
         onOpenChange={(isOpen) => {

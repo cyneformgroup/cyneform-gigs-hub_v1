@@ -12,6 +12,7 @@ export {
   like,
   lt,
   lte,
+  ne,
   not,
   notInArray,
   or,

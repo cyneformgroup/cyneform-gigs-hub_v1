@@ -9,6 +9,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { api, messageOf } from "../../lib/api";
 import { Alert, Button, Card, Field, SelectField } from "../ui";
+import { HUNTING_PRESETS } from "./hunting-presets";
 
 const area = "w-full rounded-md border border-input px-3 py-2 text-sm";
 const presetOf = (cron: string | null) =>
@@ -16,7 +17,12 @@ const presetOf = (cron: string | null) =>
     ? "manual"
     : (Object.entries(SCHEDULE_PRESETS).find(([, v]) => v === cron)?.[0] ?? "custom");
 
-function buildInput(f: FormData, strategy: string, schedule: string): Record<string, unknown> {
+function buildInput(
+  f: FormData,
+  strategy: string,
+  schedule: string,
+  connector: string,
+): Record<string, unknown> {
   const s = (k: string) => String(f.get(k) ?? "").trim() || undefined;
   const list = (k: string, sep: RegExp) =>
     String(f.get(k) ?? "")
@@ -33,6 +39,12 @@ function buildInput(f: FormData, strategy: string, schedule: string): Record<str
     price: s("f.price"),
     contact: s("f.contact"),
   };
+  let connectorConfig: unknown = {};
+  try {
+    connectorConfig = JSON.parse(String(f.get("connectorConfig") ?? "{}"));
+  } catch {
+    connectorConfig = { __invalid_json__: true };
+  }
   let config: Record<string, unknown>;
   if (strategy === "jsonld") {
     config = { strategy, linkSelector: s("linkSelector") };
@@ -73,8 +85,20 @@ function buildInput(f: FormData, strategy: string, schedule: string): Record<str
     enabled: f.has("enabled"),
     autoPublish: f.has("autoPublish"),
     tosChecked: f.has("tosChecked"),
+    automationAllowed: s("automationAllowed") ?? "unknown",
+    minIntervalMinutes: Number(s("minIntervalMinutes") ?? 60),
+    maxItemsPerRun: Number(s("maxItemsPerRun") ?? 200),
+    staleAfterDays: Number(s("staleAfterDays") ?? 14),
+    defaultKind: s("defaultKind") ?? "event",
+    defaultCategories: list("defaultCategories", /,/),
+    priorityWeight: Number(s("priorityWeight") ?? 0),
+    attributionText: s("attributionText"),
+    attributionRequired: f.has("attributionRequired"),
+    termsUrl: s("termsUrl"),
     tosNote: s("tosNote"),
     config,
+    connector,
+    connectorConfig,
   };
 }
 
@@ -82,6 +106,10 @@ export function SourceForm({ initial, onDone }: { initial?: SourceItem; onDone: 
   const queryClient = useQueryClient();
   const formRef = useRef<HTMLFormElement>(null);
   const [strategy, setStrategy] = useState<string>(initial?.config.strategy ?? "jsonld");
+  const [connector, setConnector] = useState<string>(
+    initial?.connector ??
+      (initial?.config.strategy === "selectors" ? "html" : (initial?.config.strategy ?? "jsonld")),
+  );
   const [schedule, setSchedule] = useState(presetOf(initial?.schedule ?? null));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [preview, setPreview] = useState<PreviewResult | null>(null);
@@ -95,7 +123,10 @@ export function SourceForm({ initial, onDone }: { initial?: SourceItem; onDone: 
     Object.entries(errors).find(([p]) => p === k || p.startsWith(`${k}.`))?.[1];
 
   const test = useMutation({
-    mutationFn: (body: unknown) => api<PreviewResult>("/sources/test", { method: "POST", body }),
+    mutationFn: (body: unknown) =>
+      initial
+        ? api<PreviewResult>(`/sources/${initial.id}/test`, { method: "POST" })
+        : api<PreviewResult>("/sources/test", { method: "POST", body }),
     onSuccess: setPreview,
   });
   const save = useMutation({
@@ -112,7 +143,7 @@ export function SourceForm({ initial, onDone }: { initial?: SourceItem; onDone: 
 
   function validate(forTest: boolean) {
     if (!formRef.current) return null;
-    const raw = buildInput(new FormData(formRef.current), strategy, schedule);
+    const raw = buildInput(new FormData(formRef.current), strategy, schedule, connector);
     const parsed = SourceInputSchema.safeParse(forTest ? { ...raw, enabled: false } : raw);
     if (!parsed.success) {
       setErrors(Object.fromEntries(parsed.error.issues.map((i) => [i.path.join("."), i.message])));
@@ -133,6 +164,34 @@ export function SourceForm({ initial, onDone }: { initial?: SourceItem; onDone: 
     />
   );
 
+  function applyPreset(key: string) {
+    const preset = HUNTING_PRESETS[key];
+    if (!preset || !formRef.current) return;
+    setConnector(preset.connector);
+    setSchedule("manual");
+    const setValue = (name: string, value: string) => {
+      const control = formRef.current?.elements.namedItem(name);
+      if (control && "value" in control) (control as unknown as HTMLInputElement).value = value;
+    };
+    const setChecked = (name: string, value: boolean) => {
+      const control = formRef.current?.elements.namedItem(name);
+      if (control && "checked" in control) (control as unknown as HTMLInputElement).checked = value;
+    };
+    setValue("name", preset.name);
+    setValue("startUrls", preset.url);
+    setValue("connectorConfig", JSON.stringify(preset.connectorConfig, null, 2));
+    setValue("defaultKind", preset.kind);
+    setValue("defaultCategories", preset.categories.join(", "));
+    setValue("minIntervalMinutes", String(preset.interval));
+    setValue("attributionText", preset.attribution ?? "");
+    setValue("automationAllowed", "unknown");
+    setValue("schedule", "manual");
+    setValue("termsUrl", "");
+    setChecked("attributionRequired", !!preset.attributionRequired);
+    setChecked("enabled", false);
+    setChecked("tosChecked", false);
+  }
+
   return (
     <Card className="mb-6">
       <h2 className="font-semibold">{initial ? "Edit source" : "Add source"}</h2>
@@ -147,6 +206,19 @@ export function SourceForm({ initial, onDone }: { initial?: SourceItem; onDone: 
         }}
       >
         <Field label="Name" name="name" defaultValue={initial?.name} error={err("name")} />
+        <SelectField
+          label="Opportunity source preset"
+          defaultValue=""
+          onChange={(e) => applyPreset(e.target.value)}
+          hint="Presets remain manual and inactive until you review terms, test the connector, and enable it."
+        >
+          <option value="">Choose a preset…</option>
+          {Object.entries(HUNTING_PRESETS).map(([key, preset]) => (
+            <option value={key} key={key}>
+              {preset.name}
+            </option>
+          ))}
+        </SelectField>
         <Field
           label="Category"
           name="category"
@@ -167,6 +239,46 @@ export function SourceForm({ initial, onDone }: { initial?: SourceItem; onDone: 
           {err("startUrls") && <p className="mt-1 text-xs text-destructive">{err("startUrls")}</p>}
         </div>
 
+        <SelectField
+          label="Connector"
+          value={connector}
+          onChange={(e) => setConnector(e.target.value)}
+          hint="Use a public feed or API where available. Email alerts and Quick Add do not read third-party accounts."
+        >
+          {[
+            "html",
+            "jsonld",
+            "ical",
+            "browser",
+            "adapter",
+            "feed",
+            "api",
+            "ocds",
+            "email",
+            "watch",
+            "manual",
+          ].map((id) => (
+            <option value={id} key={id}>
+              {id}
+            </option>
+          ))}
+        </SelectField>
+        <label className="block text-sm sm:col-span-2">
+          Connector configuration (JSON)
+          <textarea
+            name="connectorConfig"
+            rows={7}
+            className={`${area} mt-1 font-mono text-xs`}
+            defaultValue={JSON.stringify(initial?.connectorConfig ?? {}, null, 2)}
+            aria-label="Connector configuration JSON"
+          />
+          <span className="mt-1 block text-xs text-muted-foreground">
+            Feed example: {`{"urls":["https://example.org/feed.xml"],"kind":"tender"}`}
+          </span>
+          {err("connectorConfig") && (
+            <span className="mt-1 block text-xs text-destructive">{err("connectorConfig")}</span>
+          )}
+        </label>
         <SelectField
           label="Extraction method"
           value={strategy}
@@ -333,6 +445,87 @@ export function SourceForm({ initial, onDone }: { initial?: SourceItem; onDone: 
           defaultValue={initial?.tosNote ?? ""}
           hint="e.g. permission email, date checked"
         />
+        <Field
+          label="Terms URL"
+          name="termsUrl"
+          type="url"
+          defaultValue={initial?.termsUrl ?? ""}
+          hint="Link to the site's terms or API policy"
+          error={err("termsUrl")}
+        />
+        <SelectField
+          label="Automated reading permitted?"
+          name="automationAllowed"
+          defaultValue={initial?.automationAllowed ?? "unknown"}
+          error={err("automationAllowed")}
+        >
+          <option value="unknown">Unknown — keep runs disabled</option>
+          <option value="yes">Yes — terms permit automated reading</option>
+          <option value="no">No — do not schedule or run</option>
+        </SelectField>
+        <div className="space-y-2 sm:col-span-2">
+          <label className="flex items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              name="attributionRequired"
+              defaultChecked={initial?.attributionRequired ?? false}
+            />
+            Attribution is required for leads from this source
+          </label>
+        </div>
+        <Field
+          label="Attribution text"
+          name="attributionText"
+          defaultValue={initial?.attributionText ?? ""}
+          hint="Shown on each lead, e.g. Remotive"
+          error={err("attributionText")}
+        />
+        <SelectField
+          label="Default opportunity kind"
+          name="defaultKind"
+          defaultValue={initial?.defaultKind ?? "event"}
+        >
+          <option value="event">Event</option>
+          <option value="tender">Tender</option>
+          <option value="freelance">Freelance</option>
+          <option value="job">Job</option>
+          <option value="signal">Signal</option>
+        </SelectField>
+        <Field
+          label="Default categories"
+          name="defaultCategories"
+          defaultValue={initial?.defaultCategories?.join(", ") ?? ""}
+          hint="Comma separated service-line codes"
+        />
+        <Field
+          label="Minimum interval (minutes)"
+          name="minIntervalMinutes"
+          type="number"
+          min={1}
+          defaultValue={initial?.minIntervalMinutes ?? 60}
+        />
+        <Field
+          label="Maximum items per run"
+          name="maxItemsPerRun"
+          type="number"
+          min={1}
+          defaultValue={initial?.maxItemsPerRun ?? 200}
+        />
+        <Field
+          label="Stale after (days)"
+          name="staleAfterDays"
+          type="number"
+          min={1}
+          defaultValue={initial?.staleAfterDays ?? 14}
+        />
+        <Field
+          label="Source priority weight"
+          name="priorityWeight"
+          type="number"
+          min={-10}
+          max={15}
+          defaultValue={initial?.priorityWeight ?? 0}
+        />
 
         <div className="space-y-2 sm:col-span-2 empty:hidden">
           {(test.error || save.error) && (
@@ -367,6 +560,37 @@ export function SourceForm({ initial, onDone }: { initial?: SourceItem; onDone: 
             {preview.rejectedTotal} rejected
             {preview.blocked && <span className="text-destructive"> · site blocked access</span>}
           </p>
+          {preview.scored && preview.scored.length > 0 && (
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="border-b border-border text-muted-foreground">
+                    <th className="py-2 pr-3">Opportunity</th>
+                    <th className="py-2 pr-3">Kind</th>
+                    <th className="py-2 pr-3">Score</th>
+                    <th className="py-2">Result</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {preview.scored.map((item) => (
+                    <tr
+                      key={`${item.title}-${item.kind}-${item.score}-${item.reason}`}
+                      className="border-b border-border/60"
+                    >
+                      <td className="py-2 pr-3 font-medium">{item.title}</td>
+                      <td className="py-2 pr-3">{item.kind}</td>
+                      <td className="py-2 pr-3">{item.score}</td>
+                      <td className="py-2">
+                        {item.accepted
+                          ? `Accepted${item.categories.length ? ` · ${item.categories.join(", ")}` : ""}`
+                          : (item.reason ?? "Rejected")}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
           <ul className="mt-2 divide-y divide-border">
             {preview.accepted.map((g) => (
               <li key={g.url + g.title} className="py-1.5">

@@ -15,7 +15,7 @@ import {
 import type { Request } from "express";
 import { type AuthUser, CurrentUser, RequirePermissions } from "../access/auth-user";
 import { clientInfo } from "../common/client-info";
-import type { RunQueryDto, SourceInputDto } from "./sources.dto";
+import type { AcknowledgeTermsDto, RunQueryDto, SourceInputDto } from "./sources.dto";
 import { SourcesService } from "./sources.service";
 
 @Controller("sources")
@@ -45,6 +45,13 @@ export class SourcesController {
   @HttpCode(200)
   test(@Body() dto: SourceInputDto) {
     return this.sources.preview(dto);
+  }
+
+  @RequirePermissions("sources.manage")
+  @Post(":id/test")
+  @HttpCode(200)
+  testSaved(@Param("id", ParseUUIDPipe) id: string) {
+    return this.sources.previewSaved(id);
   }
 
   @RequirePermissions("sources.manage")
@@ -84,5 +91,16 @@ export class SourcesController {
     @Req() req: Request,
   ) {
     return this.sources.runNow(id, actor, clientInfo(req));
+  }
+
+  @RequirePermissions("sources.manage")
+  @Post(":id/acknowledge-terms")
+  acknowledgeTerms(
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body() dto: AcknowledgeTermsDto,
+    @CurrentUser() actor: AuthUser,
+    @Req() req: Request,
+  ) {
+    return this.sources.acknowledgeTerms(id, dto, actor, clientInfo(req));
   }
 }

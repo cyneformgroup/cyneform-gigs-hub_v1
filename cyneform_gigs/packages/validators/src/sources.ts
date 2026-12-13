@@ -9,6 +9,7 @@ export const SCHEDULE_PRESETS = {
 } as const;
 export const SOURCE_HEALTH = ["unknown", "healthy", "degraded", "failed", "blocked"] as const;
 export const RUN_STATUSES = ["running", "success", "partial", "failed"] as const;
+export const RUN_TRIGGERS = ["manual", "schedule", "email"] as const;
 /** Spec statuses (new, claimed, outreach_sent, archived) plus the review step before publishing. */
 export const LEAD_STATUSES = [
   "pending_review",
@@ -17,7 +18,18 @@ export const LEAD_STATUSES = [
   "claimed",
   "outreach_sent",
   "archived",
+  "expired",
 ] as const;
+export const LEAD_KINDS = ["event", "tender", "freelance", "job", "signal"] as const;
+export const ELIGIBILITY_VALUES = [
+  "kenya",
+  "east_africa",
+  "africa",
+  "worldwide",
+  "restricted",
+  "unknown",
+] as const;
+export const REMOTE_VALUES = ["yes", "no", "unknown"] as const;
 export type SourceStrategy = (typeof SOURCE_STRATEGIES)[number];
 export type SourceHealth = (typeof SOURCE_HEALTH)[number];
 export type RunStatus = (typeof RUN_STATUSES)[number];
@@ -44,6 +56,65 @@ const Cron = z
   .trim()
   .regex(/^\S+(\s+\S+){4}$/, "Use 5 fields, e.g. 0 8 * * *");
 const Keywords = z.array(z.string().trim().min(2).max(40)).max(30);
+const ConnectorConfigSchemas = {
+  feed: z.object({
+    urls: z.array(HttpsUrl).min(1).max(10),
+    titleFilter: z.string().max(200).optional(),
+    itemIdField: z.enum(["guid", "link"]).optional(),
+    kind: z.enum(LEAD_KINDS).optional(),
+    freshDays: z.number().int().min(1).max(365).optional(),
+  }),
+  api: z.object({
+    collectContactEmail: z.boolean().optional(),
+    request: z.object({
+      url: HttpsUrl,
+      method: z.literal("GET").optional(),
+      query: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional(),
+      headers: z.record(z.string(), z.string()).optional(),
+      authSecret: z
+        .string()
+        .regex(/^HUNT_SECRET_[A-Z0-9_]+$/)
+        .optional(),
+    }),
+    response: z.object({
+      itemsPath: z.string(),
+      map: z.record(z.string(), z.string()),
+      nextCursorPath: z.string().optional(),
+    }),
+    paging: z
+      .object({
+        type: z.enum(["none", "page", "offset", "cursor"]).optional(),
+        param: z.string().optional(),
+        start: z.number().int().optional(),
+        size: z.number().int().optional(),
+        sizeParam: z.string().optional(),
+        maxPages: z.number().int().min(1).max(100).optional(),
+      })
+      .optional(),
+    defaults: z.record(z.string(), z.unknown()).optional(),
+  }),
+  ocds: z.object({
+    url: HttpsUrl,
+    format: z.enum(["jsonl.gz", "json"]),
+    since: z.string().optional(),
+    urlTemplate: z.string().max(1000).optional(),
+    filters: z.record(z.string(), z.unknown()).optional(),
+  }),
+  watch: z.object({
+    urls: z.array(HttpsUrl).min(1).max(5),
+    selector: z.string().optional(),
+    mode: z.enum(["links", "text"]),
+    linkFilter: z.string().optional(),
+    baseUrl: HttpsUrl.optional(),
+    browser: z.boolean().optional(),
+  }),
+  email: z.object({
+    fromMatch: z.array(z.string().min(1)).min(1),
+    subjectMatch: z.string().optional(),
+    parser: z.enum(["generic", "upwork", "linkedin", "googlealerts", "commsradar", "freelancer"]),
+  }),
+  manual: z.object({}).optional(),
+};
 
 export const SourceConfigSchema = z.discriminatedUnion("strategy", [
   z.object({ strategy: z.literal("jsonld"), linkSelector: Sel.optional() }),
@@ -87,6 +158,32 @@ export const SourceInputSchema = z
     includeKeywords: Keywords,
     excludeKeywords: Keywords,
     maxPages: z.number().int().min(1).max(500).optional(),
+    connector: z
+      .enum([
+        "html",
+        "jsonld",
+        "ical",
+        "browser",
+        "adapter",
+        "feed",
+        "api",
+        "ocds",
+        "email",
+        "watch",
+        "manual",
+      ])
+      .optional(),
+    connectorConfig: z.record(z.string(), z.unknown()).default({}),
+    automationAllowed: z.enum(["yes", "no", "unknown"]).default("unknown"),
+    minIntervalMinutes: z.number().int().min(1).max(525600).default(60),
+    maxItemsPerRun: z.number().int().min(1).max(10000).default(200),
+    staleAfterDays: z.number().int().min(1).max(365).default(14),
+    defaultKind: z.enum(LEAD_KINDS).default("event"),
+    defaultCategories: z.array(z.string().trim().min(1).max(40)).max(20).default([]),
+    priorityWeight: z.number().int().min(-10).max(15).default(0),
+    attributionText: z.string().trim().max(255).optional(),
+    attributionRequired: z.boolean().default(false),
+    termsUrl: HttpsUrl.optional(),
     enabled: z.boolean(),
     autoPublish: z.boolean(),
     tosChecked: z.boolean(),
@@ -96,6 +193,53 @@ export const SourceInputSchema = z
   .refine((v) => !v.enabled || v.tosChecked, {
     path: ["tosChecked"],
     message: "Confirm you checked the site’s terms and robots.txt before enabling",
+  })
+  .refine((v) => !v.enabled || !v.schedule || (v.automationAllowed === "yes" && v.tosChecked), {
+    path: ["automationAllowed"],
+    message: "Terms not confirmed for this source",
+  })
+  .refine(
+    (v) => !["manual", "email", "ocds"].includes(v.connector ?? "") || (!v.enabled && !v.schedule),
+    {
+      path: ["schedule"],
+      message: "This connector is manual or backfill only and cannot be scheduled",
+    },
+  )
+  .superRefine((v, ctx) => {
+    if (v.connector && v.connector in ConnectorConfigSchemas) {
+      const schema = ConnectorConfigSchemas[v.connector as keyof typeof ConnectorConfigSchemas];
+      const parsed = schema.safeParse(v.connectorConfig);
+      if (!parsed.success) {
+        for (const issue of parsed.error.issues)
+          ctx.addIssue({
+            code: "custom",
+            path: ["connectorConfig", ...issue.path],
+            message: issue.message,
+          });
+      }
+    }
+    if (v.connector === "email" || v.connector === "manual") return;
+    const blocked = [
+      "reddit.com",
+      "upwork.com",
+      "linkedin.com",
+      "facebook.com",
+      "instagram.com",
+      "x.com",
+      "twitter.com",
+      "fiverr.com",
+    ];
+    for (const value of v.startUrls) {
+      const hostname = new URL(value).hostname.toLowerCase();
+      if (blocked.some((host) => hostname === host || hostname.endsWith(`.${host}`))) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["startUrls"],
+          message: "Use email alerts or Quick Add for this site",
+        });
+        break;
+      }
+    }
   });
 
 export const SourceItemSchema = z.object({
@@ -115,13 +259,37 @@ export const SourceItemSchema = z.object({
   tosCheckedAt: z.string().nullable(),
   tosNote: z.string().nullable(),
   config: SourceConfigSchema,
+  connector: z.enum([
+    "html",
+    "jsonld",
+    "ical",
+    "browser",
+    "adapter",
+    "feed",
+    "api",
+    "ocds",
+    "email",
+    "watch",
+    "manual",
+  ]),
+  connectorConfig: z.record(z.string(), z.unknown()),
+  automationAllowed: z.enum(["yes", "no", "unknown"]).default("unknown"),
+  minIntervalMinutes: z.number().int().default(60),
+  maxItemsPerRun: z.number().int().default(200),
+  staleAfterDays: z.number().int().default(14),
+  defaultKind: z.enum(LEAD_KINDS).default("event"),
+  defaultCategories: z.array(z.string()).nullable().default(null),
+  priorityWeight: z.number().int().default(0),
+  attributionText: z.string().nullable().default(null),
+  attributionRequired: z.boolean().default(false),
+  termsUrl: z.string().nullable().default(null),
 });
 
 export const RunItemSchema = z.object({
   id: z.string(),
   sourceId: z.string(),
   sourceName: z.string().nullable(),
-  trigger: z.enum(["schedule", "manual"]),
+  trigger: z.enum(RUN_TRIGGERS),
   status: z.enum(RUN_STATUSES),
   startedAt: z.string(),
   finishedAt: z.string().nullable(),
@@ -146,6 +314,12 @@ export const RunQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(30),
 });
 
+export const AcknowledgeTermsSchema = z.object({
+  termsUrl: HttpsUrl,
+  automationAllowed: z.enum(["yes", "no", "unknown"]),
+  confirmedAutomationAllowed: z.literal(true),
+});
+
 export const PreviewResultSchema = z.object({
   pages: z.number(),
   blocked: z.boolean(),
@@ -161,6 +335,18 @@ export const PreviewResultSchema = z.object({
   rejectedTotal: z.number(),
   rejected: z.array(z.object({ title: z.string(), reason: z.string() })),
   errors: z.array(z.object({ url: z.string(), stage: z.string(), message: z.string() })),
+  scored: z
+    .array(
+      z.object({
+        title: z.string(),
+        kind: z.enum(LEAD_KINDS),
+        score: z.number(),
+        accepted: z.boolean(),
+        reason: z.string().nullable(),
+        categories: z.array(z.string()),
+      }),
+    )
+    .optional(),
 });
 
 export const ContactsSchema = z.object({

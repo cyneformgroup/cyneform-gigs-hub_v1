@@ -8,6 +8,16 @@
       "types": "./src/index.ts",
       "import": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./pipeline": {
+      "types": "./src/pipeline/index.ts",
+      "import": "./src/pipeline/index.ts",
+      "default": "./src/pipeline/index.ts"
+    },
+    "./pipeline/terms": {
+      "types": "./src/pipeline/terms.ts",
+      "import": "./src/pipeline/terms.ts",
+      "default": "./src/pipeline/terms.ts"
     }
   },
   "main": "src/index.ts",
@@ -17,9 +27,19 @@
   },
   "dependencies": {
     "@cyneform/validators": "workspace:*",
+    "bottleneck": "^2.19.5",
     "cheerio": "^1.2.0",
     "crawlee": "^4.0.0",
+    "fast-xml-parser": "^5.12.1",
+    "he": "^2.0.0",
     "playwright-core": "^1.65.2",
-    "robots-parser": "^3.1.2"
+    "robots-parser": "^3.1.2",
+    "sanitize-html": "^2.18.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@types/he": "^1.2.3",
+    "@types/sanitize-html": "^2.16.2"
   }
 }

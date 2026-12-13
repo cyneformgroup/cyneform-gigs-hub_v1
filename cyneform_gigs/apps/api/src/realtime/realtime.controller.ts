@@ -10,7 +10,10 @@ export class RealtimeController {
   @Post("ticket")
   async ticket(@CurrentUser() actor: AuthUser) {
     return {
-      ticket: await this.tickets.issue(actor.id, actor.permissions.has("sources.view")),
+      ticket: await this.tickets.issue(actor.id, {
+        sources: actor.permissions.has("sources.view"),
+        gigs: actor.permissions.has("gigs.view"),
+      }),
     };
   }
 }

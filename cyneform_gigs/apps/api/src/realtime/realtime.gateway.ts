@@ -23,7 +23,8 @@ export class RealtimeGateway implements OnGatewayConnection {
       return;
     }
     await client.join(`user:${info.userId}`);
-    if (info.live) await client.join("harvest");
+    if (info.sources) await client.join("harvest");
+    if (info.gigs) await client.join("gigs");
     this.log.debug(`socket connected for ${info.userId}`);
   }
 
@@ -33,5 +34,9 @@ export class RealtimeGateway implements OnGatewayConnection {
 
   toHarvest(payload: unknown) {
     this.server?.to("harvest").emit("harvest", payload);
+  }
+
+  toOpportunity(payload: unknown) {
+    this.server?.to("gigs").emit("opportunity.created", payload);
   }
 }
