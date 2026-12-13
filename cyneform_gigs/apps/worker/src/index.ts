@@ -3,12 +3,14 @@ import { type MailJob, QUEUES, redisOptions, type ScrapeJob } from "@cyneform/qu
 import { Worker } from "bullmq";
 import { registerSchedules, runCron } from "./cron";
 import { env } from "./env";
+import { huntFetch } from "./hunting";
 import { processScrape } from "./jobs/scrape";
 import { syncSources } from "./jobs/sync-sources";
 import { sendMail } from "./mail";
 import { attachSentry } from "./sentry";
 
 const connection = redisOptions(env.REDIS_URL, "worker");
+void huntFetch;
 
 const mailWorker = new Worker<MailJob>(QUEUES.mail, sendMail, {
   connection,

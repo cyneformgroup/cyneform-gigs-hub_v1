@@ -1,4 +1,4 @@
-import { and, db, eq, isNotNull, isNull, leadSources } from "@cyneform/db";
+import { and, db, eq, isNotNull, isNull, leadSources, notInArray } from "@cyneform/db";
 import { QUEUES, redisOptions } from "@cyneform/queue";
 import { Queue } from "bullmq";
 import { env } from "../env";
@@ -14,6 +14,9 @@ export async function syncSources() {
       .where(
         and(
           eq(leadSources.enabled, true),
+          eq(leadSources.automationAllowed, "yes"),
+          notInArray(leadSources.connector, ["manual", "email", "ocds"]),
+          isNotNull(leadSources.tosCheckedAt),
           isNull(leadSources.deletedAt),
           isNotNull(leadSources.schedule),
         ),
@@ -37,7 +40,7 @@ export async function syncSources() {
         console.error(`[sync-sources] bad schedule for ${r.id}:`, (e as Error).message);
       }
     }
-    console.log(`[sync-sources] ${want.size} scheduled source(s)`);
+    console.log(`[sync-sources] ${want.size} terms-confirmed scheduled source(s)`);
   } finally {
     await queue.close();
   }

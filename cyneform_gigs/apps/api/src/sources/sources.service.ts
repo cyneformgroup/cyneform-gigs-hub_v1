@@ -21,16 +21,17 @@ import { DB, type Db } from "../database/database.module";
 
 const TZ = "Africa/Nairobi";
 
-function checkSchedule(expr: string | null) {
+function checkSchedule(expr: string | null, minIntervalMinutes = 60) {
   if (!expr) return;
   try {
     const [a, b] = new Cron(expr, { timezone: TZ }).nextRuns(2);
-    if (a && b && b.getTime() - a.getTime() < 15 * 60_000) throw new Error("too frequent");
+    if (a && b && b.getTime() - a.getTime() < minIntervalMinutes * 60_000)
+      throw new Error("too frequent");
   } catch (e) {
     throw badRequest(
       "BAD_SCHEDULE",
       (e as Error).message === "too frequent"
-        ? "Runs must be at least 15 minutes apart."
+        ? `Runs must be at least ${minIntervalMinutes} minutes apart.`
         : "Invalid schedule. Use 5 fields, e.g. 0 8 * * *",
     );
   }
@@ -59,6 +60,18 @@ const toItem = (r: SourceRow): SourceItem => {
     tosCheckedAt: r.tosCheckedAt?.toISOString() ?? null,
     tosNote: r.tosNote,
     config: JSON.parse(r.config),
+    connector: r.connector as SourceItem["connector"],
+    connectorConfig: r.connectorConfig,
+    automationAllowed: r.automationAllowed as "yes" | "no" | "unknown",
+    minIntervalMinutes: r.minIntervalMinutes,
+    maxItemsPerRun: r.maxItemsPerRun,
+    staleAfterDays: r.staleAfterDays,
+    defaultKind: r.defaultKind as SourceItem["defaultKind"],
+    defaultCategories: r.defaultCategories as string[] | null,
+    priorityWeight: r.priorityWeight,
+    attributionText: r.attributionText,
+    attributionRequired: r.attributionRequired,
+    termsUrl: r.termsUrl,
   };
 };
 
@@ -66,6 +79,8 @@ const columns = (i: SourceInput) => ({
   name: i.name,
   startUrls: JSON.stringify(i.startUrls),
   strategy: i.config.strategy,
+  connector: i.connector ?? (i.config.strategy === "selectors" ? "html" : i.config.strategy),
+  connectorConfig: i.connectorConfig,
   config: JSON.stringify(i.config),
   filters: JSON.stringify({
     include: i.includeKeywords,
@@ -76,6 +91,16 @@ const columns = (i: SourceInput) => ({
   schedule: i.schedule,
   enabled: i.enabled,
   autoPublish: i.autoPublish,
+  automationAllowed: i.automationAllowed,
+  minIntervalMinutes: i.minIntervalMinutes,
+  maxItemsPerRun: i.maxItemsPerRun,
+  staleAfterDays: i.staleAfterDays,
+  defaultKind: i.defaultKind,
+  defaultCategories: i.defaultCategories,
+  priorityWeight: i.priorityWeight,
+  attributionText: i.attributionText ?? null,
+  attributionRequired: i.attributionRequired,
+  termsUrl: i.termsUrl ?? null,
   tosNote: i.tosNote ?? null,
 });
 
@@ -126,7 +151,7 @@ export class SourcesService implements OnModuleDestroy {
   }
 
   async create(input: SourceInput, actor: AuthUser, client?: ClientInfo): Promise<SourceItem> {
-    checkSchedule(input.schedule);
+    checkSchedule(input.schedule, input.minIntervalMinutes);
     const id = newId();
     await this.db.insert(leadSources).values({
       id,
@@ -153,7 +178,7 @@ export class SourcesService implements OnModuleDestroy {
     client?: ClientInfo,
   ): Promise<SourceItem> {
     const before = await this.row(id);
-    checkSchedule(input.schedule);
+    checkSchedule(input.schedule, input.minIntervalMinutes);
     await this.db
       .update(leadSources)
       .set({
@@ -190,7 +215,19 @@ export class SourcesService implements OnModuleDestroy {
   }
 
   async runNow(id: string, actor: AuthUser, client?: ClientInfo) {
-    await this.row(id);
+    const src = await this.row(id);
+    if (src.connector === "manual" || src.connector === "email")
+      throw badRequest(
+        "MANUAL_CONNECTOR",
+        "This source is ingested from user entry or mailbox polling.",
+      );
+    if (
+      src.connector !== "manual" &&
+      src.connector !== "email" &&
+      (src.automationAllowed !== "yes" || !src.tosCheckedAt)
+    ) {
+      throw badRequest("TERMS_NOT_CONFIRMED", "Terms not confirmed for this source");
+    }
     await this.scrape.add(
       "run",
       { kind: "run", sourceId: id, trigger: "manual", by: actor.id },
@@ -206,9 +243,81 @@ export class SourcesService implements OnModuleDestroy {
     return { queued: true };
   }
 
+  async acknowledgeTerms(
+    id: string,
+    input: {
+      termsUrl: string;
+      automationAllowed: "yes" | "no" | "unknown";
+      confirmedAutomationAllowed: true;
+    },
+    actor: AuthUser,
+    client?: ClientInfo,
+  ) {
+    await this.row(id);
+    const checkedAt = new Date();
+    await this.db
+      .update(leadSources)
+      .set({
+        termsUrl: input.termsUrl,
+        automationAllowed: input.automationAllowed,
+        tosCheckedAt: checkedAt,
+        tosNote:
+          input.automationAllowed === "yes"
+            ? "Administrator confirmed automated access is permitted."
+            : "Administrator reviewed terms; automation is not permitted or remains unconfirmed.",
+      })
+      .where(eq(leadSources.id, id));
+    await this.audit.record({
+      actor,
+      action: "sources.terms_acknowledged",
+      targetType: "source",
+      targetId: id,
+      details: { termsUrl: input.termsUrl, automationAllowed: input.automationAllowed, checkedAt },
+      client,
+    });
+    await this.sync();
+    return toItem(await this.row(id));
+  }
+
   /** Dry run: the worker fetches and extracts; nothing is stored. */
   async preview(input: SourceInput): Promise<PreviewResult> {
-    checkSchedule(input.schedule);
+    checkSchedule(input.schedule, input.minIntervalMinutes);
+    return this.queuePreview(input);
+  }
+
+  async previewSaved(id: string): Promise<PreviewResult> {
+    const src = await this.row(id);
+    const filters = JSON.parse(src.filters) as { include: string[]; exclude: string[] };
+    const input: SourceInput = {
+      name: src.name,
+      startUrls: JSON.parse(src.startUrls),
+      category: src.category ?? undefined,
+      schedule: src.schedule,
+      includeKeywords: filters.include,
+      excludeKeywords: filters.exclude,
+      maxPages: src.maxPages ?? undefined,
+      enabled: false,
+      autoPublish: src.autoPublish,
+      tosChecked: !!src.tosCheckedAt,
+      tosNote: src.tosNote ?? undefined,
+      config: JSON.parse(src.config),
+      connector: src.connector as SourceInput["connector"],
+      connectorConfig: src.connectorConfig,
+      automationAllowed: src.automationAllowed as SourceInput["automationAllowed"],
+      minIntervalMinutes: src.minIntervalMinutes,
+      maxItemsPerRun: src.maxItemsPerRun,
+      staleAfterDays: src.staleAfterDays,
+      defaultKind: src.defaultKind as SourceInput["defaultKind"],
+      defaultCategories: src.defaultCategories ?? [],
+      priorityWeight: src.priorityWeight,
+      attributionText: src.attributionText ?? undefined,
+      attributionRequired: src.attributionRequired,
+      termsUrl: src.termsUrl ?? undefined,
+    };
+    return this.queuePreview(input);
+  }
+
+  private async queuePreview(input: SourceInput): Promise<PreviewResult> {
     const job = await this.scrape.add(
       "preview",
       { kind: "preview", input },

@@ -23,7 +23,9 @@ export class HarvestSubscriber implements OnModuleInit, OnModuleDestroy {
     await this.sub.subscribe(HARVEST_CHANNEL);
     this.sub.on("message", (_ch, msg) => {
       try {
-        this.gateway.toHarvest(JSON.parse(msg));
+        const payload = JSON.parse(msg) as { type?: string };
+        if (payload.type === "opportunity.created") this.gateway.toOpportunity(payload);
+        else this.gateway.toHarvest(payload);
       } catch {
         // Ignore malformed event payloads.
       }

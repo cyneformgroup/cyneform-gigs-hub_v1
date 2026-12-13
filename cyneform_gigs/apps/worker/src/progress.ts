@@ -18,6 +18,14 @@ export type HarvestEvent =
       duplicates: number;
       rejected: number;
       error?: string;
+    }
+  | {
+      type: "opportunity.created";
+      id: string;
+      title: string;
+      kind: string;
+      score: number;
+      deadlineAt: string | null;
     };
 
 export function publish(e: HarvestEvent) {
