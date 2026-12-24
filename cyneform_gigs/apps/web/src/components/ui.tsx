@@ -171,7 +171,7 @@ export function AuthShell({
         <div className="flex flex-col items-center gap-2 text-center">
           <img src="/logo.png" alt="CyneForm Leads" className="size-20 rounded-xl object-contain" />
           <p className="text-lg font-semibold tracking-tight text-foreground">
-            CyneForm Group Gigs Hub
+            CyneForm Group Leads
           </p>
         </div>
         <div className="rounded-xl border border-border bg-card p-5 text-card-foreground shadow-sm">
