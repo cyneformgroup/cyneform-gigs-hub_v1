@@ -218,7 +218,7 @@ export function Layout() {
                 <p className="truncate text-sm font-semibold text-sidebar-foreground">
                   CyneForm Group
                 </p>
-                <p className="truncate text-[11px] text-sidebar-foreground/60">Gigs hub</p>
+                <p className="truncate text-[11px] text-sidebar-foreground/60">Leads</p>
               </div>
             </div>
           </SidebarHeader>
