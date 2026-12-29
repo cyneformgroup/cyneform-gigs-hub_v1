@@ -16,6 +16,26 @@ export const SubmitReportSchema = z.object({
   setbacks: text,
   nextWeekCalls: text,
 });
+export const RequestReportEditSchema = z.object({
+  reason: z.string().trim().min(3, "Please explain what needs to be changed").max(2000),
+});
+export const EditWeeklyReportSchema = SubmitReportSchema.omit({ weekStart: true });
+export const DecideReportEditSchema = z.object({
+  decision: z.enum(["approved", "declined"]),
+  response: z.string().trim().max(2000).optional(),
+});
+export const ReportEditRequestItemSchema = z.object({
+  id: z.string(),
+  reportId: z.string(),
+  userId: z.string(),
+  name: z.string().nullable(),
+  weekStart: dateOnly,
+  reason: z.string(),
+  status: z.enum(["pending", "approved", "declined", "used"]),
+  response: z.string().nullable(),
+  requestedAt: z.string(),
+  reviewedAt: z.string().nullable(),
+});
 export const AdminReportQuerySchema = z.object({
   from: dateOnly,
   to: dateOnly,
@@ -83,6 +103,7 @@ export const SubmissionItemSchema = z.object({
   name: z.string().nullable(),
   submitted: z.boolean(),
   onTime: z.boolean().nullable(),
+  reportId: z.string().nullable(),
 });
 export const DashboardSchema = z.object({
   tiles: z.object({
