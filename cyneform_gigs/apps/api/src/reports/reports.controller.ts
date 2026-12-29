@@ -16,7 +16,14 @@ import { type AuthUser, CurrentUser, RequirePermissions } from "../access/auth-u
 import { clientInfo } from "../common/client-info";
 import { DashboardService } from "./dashboard.service";
 // biome-ignore lint/style/useImportType: Nest validation reads DTO classes from runtime parameter metadata.
-import { AdminReportQueryDto, SubmissionQueryDto, SubmitReportDto } from "./reports.dto";
+import {
+  AdminReportQueryDto,
+  DecideReportEditDto,
+  EditWeeklyReportDto,
+  RequestReportEditDto,
+  SubmissionQueryDto,
+  SubmitReportDto,
+} from "./reports.dto";
 import { ReportsService } from "./reports.service";
 
 const send = (res: Response, pdf: Buffer, name: string) => {
@@ -61,6 +68,51 @@ export class ReportsController {
   @Post("reports/weekly")
   submit(@Body() dto: SubmitReportDto, @CurrentUser() actor: AuthUser, @Req() req: Request) {
     return this.reports.submit(dto, actor, clientInfo(req));
+  }
+
+  @RequirePermissions("reports.submit_own")
+  @Post("reports/weekly/:id/edit-request")
+  requestEdit(
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body() dto: RequestReportEditDto,
+    @CurrentUser() actor: AuthUser,
+    @Req() req: Request,
+  ) {
+    return this.reports.requestEdit(id, dto, actor, clientInfo(req));
+  }
+
+  @RequirePermissions("reports.submit_own")
+  @Get("reports/weekly/edit-requests/mine")
+  myEditRequests(@CurrentUser() actor: AuthUser) {
+    return this.reports.myEditRequests(actor);
+  }
+
+  @RequirePermissions("reports.submit_own")
+  @Post("reports/weekly/:id/edit")
+  editWeeklyReport(
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body() dto: EditWeeklyReportDto,
+    @CurrentUser() actor: AuthUser,
+    @Req() req: Request,
+  ) {
+    return this.reports.editWeeklyReport(id, dto, actor, clientInfo(req));
+  }
+
+  @RequirePermissions("reports.view_all")
+  @Get("reports/admin/edit-requests")
+  pendingEditRequests() {
+    return this.reports.pendingEditRequests();
+  }
+
+  @RequirePermissions("reports.view_all")
+  @Post("reports/admin/edit-requests/:id/decision")
+  decideEditRequest(
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body() dto: DecideReportEditDto,
+    @CurrentUser() actor: AuthUser,
+    @Req() req: Request,
+  ) {
+    return this.reports.decideEditRequest(id, dto, actor, clientInfo(req));
   }
 
   @RequirePermissions("reports.view_all")

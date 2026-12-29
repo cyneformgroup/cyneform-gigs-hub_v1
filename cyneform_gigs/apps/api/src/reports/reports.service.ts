@@ -17,13 +17,18 @@ import {
   sql,
   userProfiles,
   users,
+  weeklyReportEditRequests,
   weeklyReports,
 } from "@cyneform/db";
 import type {
   AdminReport,
   AdminReportQuery,
   CurrentReport,
+  DecideReportEditInput,
+  EditWeeklyReportInput,
+  ReportEditRequestItem,
   ReportItem,
+  RequestReportEditInput,
   SubmissionItem,
   SubmitReportInput,
   WeekStats,
@@ -33,7 +38,8 @@ import { Inject, Injectable } from "@nestjs/common";
 import type { AuthUser } from "../access/auth-user";
 import { AuditService } from "../audit/audit.service";
 import type { ClientInfo } from "../common/client-info";
-import { badRequest, forbidden, notFound } from "../common/errors";
+import { badRequest, conflict, forbidden, notFound } from "../common/errors";
+import { env } from "../config/env";
 import { DB, type Db } from "../database/database.module";
 import { MailService } from "../mail/mail.service";
 import { NotificationsService } from "../notifications/notifications.service";
@@ -243,7 +249,7 @@ export class ReportsService {
     const subject = `Weekly report: ${me?.name ?? "BDP"}, week of ${input.weekStart}`;
     const attachments = [{ filename: `weekly-report-${input.weekStart}.pdf`, content: pdf }];
     const body = `${me?.name ?? "A BDP"} submitted the weekly report for the week of ${input.weekStart}${onTime ? "" : " (late)"}.\nOutreach: ${stats.outreach}. Deals: ${stats.deals}. Revenue: ${kes(stats.revenue)}. Points: ${stats.pointsEarned}.\nThe full report is attached.`;
-    for (const e of await this.adminEmails(["super_admin"]))
+    for (const e of await this.adminEmails(["admin", "super_admin"]))
       await this.mail.send(e, subject, body, { attachments });
     if (me?.email)
       await this.mail.send(
@@ -258,6 +264,12 @@ export class ReportsService {
       body: `Week of ${input.weekStart}${onTime ? "" : " (late)"}`,
       link: "/reports/admin",
     });
+    await this.notifications.notify(actor.id, {
+      type: "report.submitted",
+      title: "Your weekly report was submitted",
+      body: `Week of ${input.weekStart}${onTime ? " (on time)" : " (late)"}. A PDF copy was sent to your business email.`,
+      link: "/reports",
+    });
     await this.audit.record({
       actor,
       action: "report.submitted",
@@ -267,6 +279,274 @@ export class ReportsService {
       client,
     });
     return { id, onTime };
+  }
+
+  async requestEdit(
+    id: string,
+    input: RequestReportEditInput,
+    actor: AuthUser,
+    client?: ClientInfo,
+  ) {
+    const report = await this.db.transaction(async (tx) => {
+      const [row] = await tx
+        .select()
+        .from(weeklyReports)
+        .where(eq(weeklyReports.id, id))
+        .limit(1)
+        .for("update");
+      if (!row) throw notFound("Report not found.");
+      if (row.userId !== actor.id && !actor.permissions.has("reports.view_all"))
+        throw forbidden("You cannot request an edit for this report.");
+      const [active] = await tx
+        .select({ id: weeklyReportEditRequests.id })
+        .from(weeklyReportEditRequests)
+        .where(
+          and(
+            eq(weeklyReportEditRequests.reportId, id),
+            inArray(weeklyReportEditRequests.status, ["pending", "approved"]),
+          ),
+        )
+        .limit(1);
+      if (active)
+        throw conflict("EDIT_REQUEST_ACTIVE", "An edit request is already awaiting action.");
+      await tx.insert(weeklyReportEditRequests).values({
+        id: crypto.randomUUID(),
+        reportId: row.id,
+        userId: row.userId,
+        reason: input.reason,
+      });
+      return row;
+    });
+
+    const [person] = await this.db
+      .select({ name: userProfiles.fullName, email: users.businessEmail })
+      .from(users)
+      .leftJoin(userProfiles, eq(userProfiles.userId, users.id))
+      .where(eq(users.id, report.userId))
+      .limit(1);
+    const name = person?.name ?? "BDP";
+    const recipients = await this.adminEmails(["admin", "super_admin"]);
+    const subject = `Edit requested: weekly report from ${name}, week of ${report.weekStart}`;
+    const body = `${name} (${person?.email ?? "no business email on file"}) requested permission to edit the submitted weekly report for the week of ${report.weekStart}.\n\nReason:\n${input.reason}\n\nReport ID: ${report.id}\nReview reports in CyneForm: ${env.APP_URL}/reports/admin`;
+    for (const email of recipients) await this.mail.send(email, subject, body);
+    if (person?.email)
+      await this.mail.send(
+        person.email,
+        `Edit request received: weekly report, week of ${report.weekStart}`,
+        `Your request for permission to edit the weekly report for the week of ${report.weekStart} was sent to the administrators.\n\nReason:\n${input.reason}`,
+      );
+    await this.notifications.notifyRoles(["admin", "super_admin"], {
+      type: "report.edit_requested",
+      title: `${name} requested an edit to a weekly report`,
+      body: `Week of ${report.weekStart}: ${input.reason}`,
+      link: "/reports/admin",
+    });
+    await this.notifications.notify(report.userId, {
+      type: "report.edit_requested",
+      title: "Your report edit request was sent",
+      body: `Week of ${report.weekStart}. The administrators will review your request.`,
+      link: "/reports",
+    });
+    await this.audit.record({
+      actor,
+      action: "report.edit_requested",
+      targetType: "weekly_report",
+      targetId: id,
+      details: { weekStart: report.weekStart, reason: input.reason },
+      client,
+    });
+    return { requested: true };
+  }
+
+  private async listEditRequests(userId?: string): Promise<ReportEditRequestItem[]> {
+    const rows = await this.db
+      .select({
+        request: weeklyReportEditRequests,
+        weekStart: weeklyReports.weekStart,
+        name: userProfiles.fullName,
+      })
+      .from(weeklyReportEditRequests)
+      .innerJoin(weeklyReports, eq(weeklyReports.id, weeklyReportEditRequests.reportId))
+      .leftJoin(userProfiles, eq(userProfiles.userId, weeklyReportEditRequests.userId))
+      .where(
+        userId
+          ? and(
+              eq(weeklyReportEditRequests.userId, userId),
+              inArray(weeklyReportEditRequests.status, ["pending", "approved", "declined", "used"]),
+            )
+          : eq(weeklyReportEditRequests.status, "pending"),
+      )
+      .orderBy(desc(weeklyReportEditRequests.requestedAt))
+      .limit(userId ? 100 : 200);
+    return rows.map(({ request, weekStart, name }) => ({
+      id: request.id,
+      reportId: request.reportId,
+      userId: request.userId,
+      name,
+      weekStart,
+      reason: request.reason,
+      status: request.status as ReportEditRequestItem["status"],
+      response: request.response,
+      requestedAt: request.requestedAt.toISOString(),
+      reviewedAt: request.reviewedAt?.toISOString() ?? null,
+    }));
+  }
+
+  myEditRequests(actor: AuthUser) {
+    return this.listEditRequests(actor.id);
+  }
+
+  pendingEditRequests() {
+    return this.listEditRequests();
+  }
+
+  async decideEditRequest(
+    id: string,
+    input: DecideReportEditInput,
+    actor: AuthUser,
+    client?: ClientInfo,
+  ) {
+    const request = await this.db.transaction(async (tx) => {
+      const [row] = await tx
+        .select()
+        .from(weeklyReportEditRequests)
+        .where(eq(weeklyReportEditRequests.id, id))
+        .limit(1)
+        .for("update");
+      if (!row) throw notFound("Edit request not found.");
+      if (row.status !== "pending")
+        throw conflict("EDIT_REQUEST_HANDLED", "This edit request has already been handled.");
+      const reviewedAt = new Date();
+      await tx
+        .update(weeklyReportEditRequests)
+        .set({
+          status: input.decision,
+          reviewerId: actor.id,
+          response: input.response ?? null,
+          reviewedAt,
+        })
+        .where(eq(weeklyReportEditRequests.id, id));
+      return { ...row, status: input.decision, response: input.response ?? null, reviewedAt };
+    });
+
+    const [owner] = await this.db
+      .select({ name: userProfiles.fullName, email: users.businessEmail })
+      .from(users)
+      .leftJoin(userProfiles, eq(userProfiles.userId, users.id))
+      .where(eq(users.id, request.userId))
+      .limit(1);
+    const approved = input.decision === "approved";
+    const title = approved
+      ? "Your report edit was approved"
+      : "Your report edit request was declined";
+    const [reportInfo] = await this.db
+      .select({ weekStart: weeklyReports.weekStart })
+      .from(weeklyReports)
+      .where(eq(weeklyReports.id, request.reportId))
+      .limit(1);
+    const body = `Your request to edit the weekly report for the week of ${reportInfo?.weekStart ?? "unknown"} was ${approved ? "approved" : "declined"}.${input.response ? ` Admin response: ${input.response}` : approved ? " You can now edit and resubmit it once." : ""}\n\nOpen Weekly reports: ${env.APP_URL}/reports`;
+    await this.notifications.notify(request.userId, {
+      type: approved ? "report.edit_approved" : "report.edit_declined",
+      title,
+      body,
+      link: "/reports",
+    });
+    if (owner?.email) await this.mail.send(owner.email, title, body);
+    await this.audit.record({
+      actor,
+      action: approved ? "report.edit_approved" : "report.edit_declined",
+      targetType: "weekly_report",
+      targetId: request.reportId,
+      details: { requestId: id, response: input.response ?? null },
+      client,
+    });
+    return { decision: input.decision };
+  }
+
+  async editWeeklyReport(
+    id: string,
+    input: EditWeeklyReportInput,
+    actor: AuthUser,
+    client?: ClientInfo,
+  ) {
+    const result = await this.db.transaction(async (tx) => {
+      const [report] = await tx
+        .select()
+        .from(weeklyReports)
+        .where(eq(weeklyReports.id, id))
+        .limit(1)
+        .for("update");
+      if (!report) throw notFound("Report not found.");
+      if (report.userId !== actor.id) throw forbidden("You cannot edit this report.");
+      const [grant] = await tx
+        .select()
+        .from(weeklyReportEditRequests)
+        .where(
+          and(
+            eq(weeklyReportEditRequests.reportId, id),
+            eq(weeklyReportEditRequests.userId, actor.id),
+            eq(weeklyReportEditRequests.status, "approved"),
+          ),
+        )
+        .orderBy(desc(weeklyReportEditRequests.reviewedAt))
+        .limit(1)
+        .for("update");
+      if (!grant) throw forbidden("An administrator must approve an edit request first.");
+      await tx.update(weeklyReports).set(input).where(eq(weeklyReports.id, id));
+      await tx
+        .update(weeklyReportEditRequests)
+        .set({ status: "used", consumedAt: new Date() })
+        .where(eq(weeklyReportEditRequests.id, grant.id));
+      return { report: { ...report, ...input } };
+    });
+
+    const [owner] = await this.db
+      .select({ name: userProfiles.fullName, email: users.businessEmail })
+      .from(users)
+      .leftJoin(userProfiles, eq(userProfiles.userId, users.id))
+      .where(eq(users.id, actor.id))
+      .limit(1);
+    const stats = JSON.parse(result.report.snapshot) as WeekStats;
+    const pdf = await this.buildWeeklyPdf(
+      owner?.name ?? "BDP",
+      stats,
+      input,
+      result.report.onTime === 1,
+    );
+    await this.save(id, pdf);
+    const attachment = [{ filename: `weekly-report-${result.report.weekStart}.pdf`, content: pdf }];
+    const subject = `Updated weekly report: ${owner?.name ?? "BDP"}, week of ${result.report.weekStart}`;
+    const body = `${owner?.name ?? "A BDP"} updated the weekly report for the week of ${result.report.weekStart}. The revised PDF is attached.`;
+    for (const email of await this.adminEmails(["admin", "super_admin"]))
+      await this.mail.send(email, subject, body, { attachments: attachment });
+    if (owner?.email)
+      await this.mail.send(
+        owner.email,
+        `Your updated weekly report: week of ${result.report.weekStart}`,
+        "Your revised report is attached for your records.",
+        { attachments: attachment },
+      );
+    await this.notifications.notifyRoles(["admin", "super_admin"], {
+      type: "report.edited",
+      title: `${owner?.name ?? "A BDP"} updated a weekly report`,
+      body: `Week of ${result.report.weekStart}`,
+      link: "/reports/admin",
+    });
+    await this.notifications.notify(actor.id, {
+      type: "report.edited",
+      title: "Your weekly report was updated",
+      body: `The revised PDF for the week of ${result.report.weekStart} was sent to your business email.`,
+      link: "/reports",
+    });
+    await this.audit.record({
+      actor,
+      action: "report.edited",
+      targetType: "weekly_report",
+      targetId: id,
+      details: { weekStart: result.report.weekStart },
+      client,
+    });
+    return { updated: true };
   }
 
   private async adminEmails(codes: ("admin" | "super_admin" | "bdp")[]) {
@@ -435,12 +715,18 @@ export class ReportsService {
       .leftJoin(userProfiles, eq(userProfiles.userId, users.id))
       .where(and(eq(roles.code, "bdp"), eq(users.status, "active"), isNull(users.deletedAt)));
     const done = await this.db
-      .select({ u: weeklyReports.userId, t: weeklyReports.onTime })
+      .select({ u: weeklyReports.userId, t: weeklyReports.onTime, id: weeklyReports.id })
       .from(weeklyReports)
       .where(eq(weeklyReports.weekStart, ws));
     return bdps.map((b) => {
       const d = done.find((x) => x.u === b.id);
-      return { userId: b.id, name: b.name, submitted: !!d, onTime: d ? d.t === 1 : null };
+      return {
+        userId: b.id,
+        name: b.name,
+        submitted: !!d,
+        onTime: d ? d.t === 1 : null,
+        reportId: d?.id ?? null,
+      };
     });
   }
 
