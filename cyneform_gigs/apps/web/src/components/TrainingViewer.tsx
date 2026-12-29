@@ -18,12 +18,10 @@ function watermark(ctx: CanvasRenderingContext2D, w: number, h: number, label: s
 
 export function TrainingViewer({
   session,
-  onDownload,
   onClose,
   onPlay,
 }: {
   session: ViewSession;
-  onDownload: () => void;
   onClose: () => void;
   onPlay: () => void;
 }) {
@@ -36,7 +34,6 @@ export function TrainingViewer({
     let dead = false;
     async function render() {
       try {
-        if (session.fileType === "docx" || session.fileType === "pptx") return;
         const blob = await api<Blob>(session.url, { blob: true });
         if (dead || !host.current) return;
         if (session.fileType === "mp4") {
@@ -95,15 +92,6 @@ export function TrainingViewer({
       </div>
       <div className="relative flex-1 overflow-auto p-4" style={{ userSelect: "none" }}>
         {error && <Alert tone="error">{error}</Alert>}
-        {(session.fileType === "docx" || session.fileType === "pptx") && (
-          <div className="mx-auto max-w-md rounded bg-card p-4">
-            This file type cannot be previewed securely. Your download is logged against your
-            account.
-            <Button className="mt-3" onClick={onDownload}>
-              Download
-            </Button>
-          </div>
-        )}
         {video && videoUrl && (
           <div className="relative mx-auto max-w-4xl">
             {/* biome-ignore lint/a11y/useMediaCaption: no caption file is provided with this training video */}

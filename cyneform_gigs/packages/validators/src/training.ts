@@ -33,7 +33,6 @@ export const ViewSessionSchema = z.object({
   url: z.string(),
   watermark: z.string(),
   expiresAt: z.string(),
-  downloadable: z.boolean(),
 });
 export function renderWatermark(
   tpl: string,
