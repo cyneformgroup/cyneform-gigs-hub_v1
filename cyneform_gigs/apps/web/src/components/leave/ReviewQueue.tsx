@@ -117,7 +117,7 @@ export function ReviewQueue() {
             setStatus(e.target.value as typeof status);
             setPage(1);
           }}
-          className="min-h-9 rounded-md px-2 py-1.5 text-sm capitalize ring-1 ring-slate-300"
+          className="min-h-9 rounded-md px-2 py-1.5 text-sm capitalize ring-1 ring-slate-300 bg-amber-800"
         >
           <option value="all">All</option>
           {LEAVE_STATUSES.map((s) => (
