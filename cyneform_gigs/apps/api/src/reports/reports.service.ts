@@ -10,6 +10,7 @@ import {
   gte,
   inArray,
   isNull,
+  isTeamEnabled,
   leads,
   lt,
   pointsVault,
@@ -34,7 +35,7 @@ import type {
   WeekStats,
 } from "@cyneform/types";
 import { eatRange, eatWeekStart, reportDeadline, weekEndDate } from "@cyneform/validators";
-import { Inject, Injectable } from "@nestjs/common";
+import { Inject, Injectable, Logger } from "@nestjs/common";
 import type { AuthUser } from "../access/auth-user";
 import { AuditService } from "../audit/audit.service";
 import type { ClientInfo } from "../common/client-info";
@@ -54,6 +55,7 @@ const kes = (n: number) => `${n.toLocaleString("en-KE", { maximumFractionDigits:
 
 @Injectable()
 export class ReportsService {
+  private readonly log = new Logger(ReportsService.name);
   constructor(
     @Inject(DB) private readonly db: Db,
     @Inject(AuditService) private readonly audit: AuditService,
@@ -680,6 +682,10 @@ export class ReportsService {
   }
 
   async remind() {
+    if (!(await isTeamEnabled())) {
+      this.log.log("Skipped weekly BDP reminders: team.enabled is false");
+      return;
+    }
     const weekStart = eatWeekStart(new Date());
     for (const b of await this.unsubmitted(weekStart)) {
       await this.notifications.notify(b.id, {

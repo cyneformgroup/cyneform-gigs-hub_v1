@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import {
   BadgePercent,
   CalendarDays,
@@ -9,9 +10,11 @@ import {
   Crosshair,
   Database,
   FileBarChart,
+  FileSpreadsheet,
   FileText,
   Gem,
   GraduationCap,
+  Handshake,
   LayoutDashboard,
   LogOut,
   type LucideIcon,
@@ -27,6 +30,7 @@ import {
   WalletCards,
 } from "lucide-react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
+import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { closeSocket } from "../lib/realtime";
 import { useTheme } from "../lib/theme";
@@ -85,6 +89,9 @@ const nav = [
   { to: "/training", label: "Training", any: ["training.view"] },
   { to: "/calendar", label: "Calendar", any: ["calendar.view"] },
   { to: "/crm", label: "CRM", any: ["crm.view_own", "crm.view_all"] },
+  { to: "/partners", label: "Partners", any: ["partners.view"] },
+  { to: "/quotes", label: "Quotes", any: ["quotes.view"] },
+  { to: "/quotes/settings", label: "Quote catalog", any: ["quotes.settings"] },
   {
     to: "/compensation",
     label: "My compensation",
@@ -118,6 +125,9 @@ const icons: Record<string, LucideIcon> = {
   "/training": GraduationCap,
   "/calendar": CalendarDays,
   "/crm": ContactRound,
+  "/partners": Handshake,
+  "/quotes": FileSpreadsheet,
+  "/quotes/settings": FileSpreadsheet,
   "/compensation": Wallet,
   "/compensation/admin": WalletCards,
   "/rewards/bonus": Trophy,
@@ -135,6 +145,8 @@ const groupFor = (to: string): GroupName => {
       "/dashboard",
       "/gigs",
       "/crm",
+      "/partners",
+      "/quotes",
       "/points",
       "/compensation",
       "/reports",
@@ -178,6 +190,12 @@ export function Layout() {
   const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const teamSettings = useQuery({
+    queryKey: ["settings", "team-mode"],
+    queryFn: () => api<{ enabled: boolean }>("/settings/team-mode"),
+    staleTime: 15_000,
+  });
+  const teamEnabled = teamSettings.data?.enabled === true;
 
   async function signOut() {
     await logout();
@@ -185,7 +203,11 @@ export function Layout() {
     navigate("/login", { replace: true });
   }
 
-  const visible = nav.filter((item) => item.any.length === 0 || item.any.some((p) => can(p)));
+  const teamPaths = ["/leave", "/training", "/points", "/points/admin", "/points/rules"];
+  const visible = nav.filter((item) => {
+    if (!teamEnabled && teamPaths.includes(item.to)) return false;
+    return item.any.length === 0 || item.any.some((p) => can(p));
+  });
   const grouped = groupOrder
     .map((group) => ({
       group,
@@ -309,6 +331,14 @@ export function Layout() {
             </div>
           </header>
           <div className="mx-auto w-full min-w-0 max-w-[1400px] space-y-5 px-3 py-4 sm:space-y-6 sm:px-5 sm:py-6 lg:px-8">
+            {!teamEnabled && teamPaths.some((path) => matches(pathname, path)) && (
+              <div
+                role="status"
+                className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-200"
+              >
+                Team features are off. Staff activity and lifecycle automation are paused.
+              </div>
+            )}
             <ClaimBlock>
               <Outlet />
             </ClaimBlock>

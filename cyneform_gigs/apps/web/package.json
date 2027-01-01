@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@cyneform/types": "workspace:*",
+    "@cyneform/finance": "workspace:*",
     "@cyneform/validators": "workspace:*",
     "@fontsource-variable/inter": "^5.3.1",
     "@sentry/react": "^11.25.0",

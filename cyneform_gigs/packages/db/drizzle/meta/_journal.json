@@ -120,6 +120,13 @@
       "when": 1798500000000,
       "tag": "0016_weekly_report_edit_workflow",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "5",
+      "when": 1798588800000,
+      "tag": "0017_phase14_partners_quotes",
+      "breakpoints": true
     }
   ]
 }

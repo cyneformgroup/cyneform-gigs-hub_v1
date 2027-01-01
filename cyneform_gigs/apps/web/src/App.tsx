@@ -17,10 +17,14 @@ import { Gigs } from "./pages/Gigs";
 import { Leave } from "./pages/Leave";
 import { Login } from "./pages/Login";
 import { MyPoints } from "./pages/MyPoints";
+import { Partners } from "./pages/Partners";
 import { PointsAdmin } from "./pages/PointsAdmin";
 import { PointsRules } from "./pages/PointsRules";
 import { Privacy } from "./pages/Privacy";
 import { Profile } from "./pages/Profile";
+import { QuoteCatalogAdmin } from "./pages/QuoteCatalogAdmin";
+import { QuoteLedger } from "./pages/QuoteLedger";
+import { Quotes } from "./pages/Quotes";
 import { ReportsAdmin } from "./pages/ReportsAdmin";
 import { SetPassword } from "./pages/SetPassword";
 import { Settings } from "./pages/Settings";
@@ -73,6 +77,16 @@ export default function App() {
             <Route path="gigs" element={<Gigs />} />
             <Route path="training" element={<Training />} />
             <Route path="calendar" element={<Calendar />} />
+            <Route element={<RequireAuth permission="partners.view" />}>
+              <Route path="partners" element={<Partners />} />
+            </Route>
+            <Route element={<RequireAuth permission="quotes.view" />}>
+              <Route path="quotes" element={<Quotes />} />
+              <Route path="quotes/:id" element={<QuoteLedger />} />
+            </Route>
+            <Route element={<RequireAuth permission="quotes.settings" />}>
+              <Route path="quotes/settings" element={<QuoteCatalogAdmin />} />
+            </Route>
             <Route path="crm" element={<CrmList />} />
             <Route path="crm/:id" element={<CrmEntry />} />
             <Route path="compensation" element={<Compensation />} />

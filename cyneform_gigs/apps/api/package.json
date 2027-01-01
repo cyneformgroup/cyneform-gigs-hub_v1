@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@cyneform/db": "workspace:*",
+    "@cyneform/finance": "workspace:*",
     "@cyneform/queue": "workspace:*",
     "@cyneform/scraper": "workspace:*",
     "@cyneform/types": "workspace:*",

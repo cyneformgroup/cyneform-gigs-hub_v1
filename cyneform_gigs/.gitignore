@@ -132,3 +132,6 @@ pnpm-workspace.yaml
 # Runtime uploads (served by the API at /files/*)
 apps/api/files/
 apps/api/storage/
+
+# Local database backups
+backups/

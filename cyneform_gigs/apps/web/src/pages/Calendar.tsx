@@ -2,6 +2,15 @@ import type { BdpOption, MeetingItem } from "@cyneform/types";
 import { MEETING_DURATIONS, RECURRENCES } from "@cyneform/validators";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../components/kit/dialog";
+import { ConfirmDialog } from "../components/PromptDialog";
 import { Alert, Badge, Button, Card } from "../components/ui";
 import { api, messageOf } from "../lib/api";
 import { useAuth } from "../lib/auth";
@@ -19,6 +28,8 @@ export function Calendar() {
   const qc = useQueryClient();
   const [message, setMessage] = useState("");
   const [repeat, setRepeat] = useState("none");
+  const [formOpen, setFormOpen] = useState(false);
+  const [cancelTarget, setCancelTarget] = useState<MeetingItem | null>(null);
   const meetings = useQuery({
     queryKey: ["calendar"],
     queryFn: () => api<MeetingItem[]>("/calendar"),
@@ -32,6 +43,7 @@ export function Calendar() {
   const create = useMutation({
     mutationFn: (body: unknown) => api<{ count: number }>("/calendar", { method: "POST", body }),
     onSuccess: (r) => {
+      setFormOpen(false);
       setMessage(`Scheduled ${r.count} meeting(s). Invitations sent.`);
       refresh();
     },
@@ -82,101 +94,145 @@ export function Calendar() {
       <h1 className="text-xl font-semibold">Calendar</h1>
       {message && <Alert tone="success">{message}</Alert>}
       {manage && (
-        <Card>
-          <h2 className="font-semibold">Schedule a meeting</h2>
-          <form onSubmit={submit} className="mt-3 grid gap-3 sm:grid-cols-2">
-            <input
-              name="title"
-              minLength={3}
-              required
-              placeholder="Title"
-              className={`${field} sm:col-span-2`}
-            />
-            <label className="text-sm">
-              Start (EAT)
-              <input name="startsAt" type="datetime-local" required className={field} />
-            </label>
-            <label className="text-sm">
-              Duration
-              <select name="durationMin" defaultValue={30} className={field}>
-                {MEETING_DURATIONS.map((n) => (
-                  <option key={n}>{n}</option>
-                ))}
-              </select>
-            </label>
-            <textarea name="agenda" placeholder="Agenda" className={`${field} sm:col-span-2`} />
-            <input
-              name="description"
-              placeholder="Description"
-              className={`${field} sm:col-span-2`}
-            />
-            <input
-              name="link"
-              type="url"
-              placeholder="Link (auto-generated if empty)"
-              className={`${field} sm:col-span-2`}
-            />
-            <label className="text-sm">
-              Reminder minutes
-              <input
-                name="reminderMinutes"
-                type="number"
-                defaultValue={60}
-                min={0}
-                max={1440}
-                className={field}
-              />
-            </label>
-            <label className="text-sm">
-              Repeat
-              <select
-                name="recurrence"
-                value={repeat}
-                onChange={(e) => setRepeat(e.target.value)}
-                className={field}
-              >
-                {RECURRENCES.map((x) => (
-                  <option key={x}>{x}</option>
-                ))}
-              </select>
-            </label>
-            {repeat !== "none" && (
-              <label className="text-sm">
-                Occurrences
-                <input
-                  name="occurrences"
-                  type="number"
-                  min={2}
-                  max={26}
-                  defaultValue={4}
-                  className={field}
-                />
-              </label>
-            )}
-            <fieldset className="min-w-0 text-sm sm:col-span-2">
-              <div className="flex flex-wrap gap-x-4 gap-y-2">
-                <label className="inline-flex min-h-9 items-center gap-2">
-                  <input type="radio" name="audience" value="all" defaultChecked /> All active BDPs
-                </label>
-                <label className="inline-flex min-h-9 items-center gap-2">
-                  <input type="radio" name="audience" value="selected" /> Selected BDPs
-                </label>
-              </div>
-              <div className="mt-2 grid max-h-36 gap-1 overflow-auto sm:grid-cols-2">
-                {bdps.data?.map((b) => (
-                  <label key={b.id}>
-                    <input type="checkbox" name="attendeeIds" value={b.id} /> {b.fullName}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-            <div className="sm:col-span-2">
-              <Button className="w-full sm:w-auto" disabled={create.isPending}>
-                Schedule and notify
-              </Button>
-            </div>
-          </form>
-        </Card>
+        <div>
+          <Button
+            onClick={() => {
+              setMessage("");
+              setFormOpen(true);
+            }}
+          >
+            Schedule a meeting
+          </Button>
+          <Dialog
+            open={formOpen}
+            onOpenChange={(open) => {
+              if (!create.isPending) setFormOpen(open);
+            }}
+          >
+            <DialogContent className="flex h-[calc(100dvh-1rem)] max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] flex-col gap-4 overflow-hidden bg-popover p-4 sm:h-auto sm:max-h-[90dvh] sm:w-full sm:max-w-2xl sm:p-6">
+              <DialogHeader className="shrink-0">
+                <DialogTitle>Schedule a meeting</DialogTitle>
+                <DialogDescription>
+                  Choose a time and invite the BDPs who should attend.
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={submit} className="flex min-h-0 flex-1 flex-col overflow-hidden">
+                <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-y-contain pr-1 [scrollbar-width:none] [-webkit-overflow-scrolling:touch] [&::-webkit-scrollbar]:hidden">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <input
+                      name="title"
+                      minLength={3}
+                      required
+                      placeholder="Title"
+                      className={`${field} sm:col-span-2`}
+                    />
+                    <label className="text-sm">
+                      Start (EAT)
+                      <input name="startsAt" type="datetime-local" required className={field} />
+                    </label>
+                    <label className="text-sm">
+                      Duration
+                      <select
+                        name="durationMin"
+                        defaultValue={30}
+                        className={`${field} bg-amber-900`}
+                      >
+                        {MEETING_DURATIONS.map((n) => (
+                          <option key={n}>{n}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <textarea
+                      name="agenda"
+                      placeholder="Agenda"
+                      className={`${field} sm:col-span-2`}
+                    />
+                    <input
+                      name="description"
+                      placeholder="Description"
+                      className={`${field} sm:col-span-2`}
+                    />
+                    <input
+                      name="link"
+                      type="url"
+                      placeholder="Link (auto-generated if empty)"
+                      className={`${field} sm:col-span-2`}
+                    />
+                    <label className="text-sm">
+                      Reminder minutes
+                      <input
+                        name="reminderMinutes"
+                        type="number"
+                        defaultValue={60}
+                        min={0}
+                        max={1440}
+                        className={field}
+                      />
+                    </label>
+                    <label className="text-sm">
+                      Repeat
+                      <select
+                        name="recurrence"
+                        value={repeat}
+                        onChange={(e) => setRepeat(e.target.value)}
+                        className={field}
+                      >
+                        {RECURRENCES.map((x) => (
+                          <option key={x}>{x}</option>
+                        ))}
+                      </select>
+                    </label>
+                    {repeat !== "none" && (
+                      <label className="text-sm">
+                        Occurrences
+                        <input
+                          name="occurrences"
+                          type="number"
+                          min={2}
+                          max={26}
+                          defaultValue={4}
+                          className={field}
+                        />
+                      </label>
+                    )}
+                    <fieldset className="min-w-0 text-sm sm:col-span-2">
+                      <div className="flex flex-wrap gap-x-4 gap-y-2">
+                        <label className="inline-flex min-h-9 items-center gap-2">
+                          <input type="radio" name="audience" value="all" defaultChecked /> All
+                          active BDPs
+                        </label>
+                        <label className="inline-flex min-h-9 items-center gap-2">
+                          <input type="radio" name="audience" value="selected" /> Selected BDPs
+                        </label>
+                      </div>
+                      <div className="mt-2 grid max-h-36 gap-1 overflow-auto sm:grid-cols-2">
+                        {bdps.data?.map((b) => (
+                          <label key={b.id}>
+                            <input type="checkbox" name="attendeeIds" value={b.id} /> {b.fullName}
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                    {create.isError && <Alert tone="error">{messageOf(create.error)}</Alert>}
+                  </div>
+                </div>
+                <DialogFooter className="shrink-0 border-t border-border bg-popover pt-3 pb-[env(safe-area-inset-bottom)]">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => setFormOpen(false)}
+                    disabled={create.isPending}
+                  >
+                    Cancel
+                  </Button>
+                  <Button type="submit" disabled={create.isPending}>
+                    {create.isPending ? "Scheduling..." : "Schedule and notify"}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
       )}
       <Card>
         <h2 className="font-semibold">Upcoming meetings</h2>
@@ -215,13 +271,7 @@ export function Calendar() {
                       </Button>
                     )}
                     {manage && !m.cancelled && (
-                      <Button
-                        onClick={() =>
-                          window.confirm("Cancel this meeting?") && cancel.mutate(m.id)
-                        }
-                      >
-                        Cancel
-                      </Button>
+                      <Button onClick={() => setCancelTarget(m)}>Cancel</Button>
                     )}
                   </span>
                 </div>
@@ -266,6 +316,25 @@ export function Calendar() {
           )}
         </ul>
       </Card>
+      <ConfirmDialog
+        open={cancelTarget !== null}
+        onOpenChange={(open) => {
+          if (!open && !cancel.isPending) setCancelTarget(null);
+        }}
+        title="Cancel this meeting?"
+        description={
+          cancelTarget
+            ? `“${cancelTarget.title}” will be cancelled and attendees will be notified.`
+            : undefined
+        }
+        confirmLabel="Cancel meeting"
+        destructive
+        pending={cancel.isPending}
+        onConfirm={() => {
+          if (cancelTarget)
+            cancel.mutate(cancelTarget.id, { onSuccess: () => setCancelTarget(null) });
+        }}
+      />
     </div>
   );
 }

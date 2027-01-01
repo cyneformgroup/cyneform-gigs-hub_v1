@@ -28,7 +28,7 @@ function parse(item: SettingItem, form: FormData): unknown {
 }
 
 export function Settings() {
-  const { can } = useAuth();
+  const { can, user } = useAuth();
   const queryClient = useQueryClient();
   const editable = can("settings.manage");
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -47,6 +47,7 @@ export function Settings() {
       api<SettingItem[]>("/settings", { method: "PUT", body }),
     onSuccess: (data) => {
       queryClient.setQueryData(["settings"], data);
+      queryClient.invalidateQueries({ queryKey: ["settings", "team-mode"] });
       queryClient.invalidateQueries({ queryKey: ["settings-history"] });
     },
   });
@@ -96,6 +97,12 @@ export function Settings() {
           {groups.map((group) => (
             <Card key={group}>
               <h2 className="font-semibold">{group}</h2>
+              {group === "Finance" && (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Rates follow DEV_COMP.pdf. Confirm current KRA rates with your accountant (for
+                  example the dividend WHT rate for resident shareholders).
+                </p>
+              )}
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 {settings.data
                   .filter((i) => i.group === group)
@@ -106,7 +113,9 @@ export function Settings() {
                           type="checkbox"
                           name={i.key}
                           defaultChecked={i.value === true}
-                          disabled={!editable}
+                          disabled={
+                            !editable || (i.key === "team.enabled" && user?.role !== "super_admin")
+                          }
                         />
                         {i.label}
                       </label>
@@ -116,7 +125,9 @@ export function Settings() {
                         label={i.unit ? `${i.label} (${i.unit})` : i.label}
                         name={i.key}
                         defaultValue={show(i)}
-                        disabled={!editable}
+                        disabled={
+                          !editable || (i.key === "team.enabled" && user?.role !== "super_admin")
+                        }
                         error={errors[i.key]}
                         hint={i.hint ?? (i.isDefault ? "Default value" : "Customised")}
                       />

@@ -47,7 +47,7 @@ export class PointsController {
   @RequirePermissions("points.manage")
   @Post("award")
   award(@Body() dto: AwardDto, @CurrentUser() actor: AuthUser, @Req() request: Request) {
-    return this.points.award({ ...dto, actor, client: clientInfo(request) });
+    return this.points.award({ ...dto, actor, automatic: false, client: clientInfo(request) });
   }
 
   @RequirePermissions("points.manage")
