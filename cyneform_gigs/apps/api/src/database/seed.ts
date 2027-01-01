@@ -4,7 +4,9 @@ import { PERMISSIONS, ROLE_CODES, ROLE_DEFAULTS } from "@cyneform/validators";
 import { createPool, type PoolConnection } from "mysql2/promise";
 import { blindIndex, currentKeyId, decrypt, randomToken, sha256 } from "../common/crypto";
 import { env } from "../config/env";
+import { seedPartners } from "../partners/partners.seed";
 import { seedPoints } from "../points/points.seed";
+import { seedQuotes } from "../quotes/quotes.seed";
 
 const roleNames = {
   super_admin: "Super Admin",
@@ -228,8 +230,13 @@ async function seed() {
         links.push({ account, url: await seedAccount(connection, roleId, account) });
       }
 
+      const responsibilitySeeded = await seedPartners(connection);
+      await seedQuotes(connection);
+
       await connection.commit();
-      console.log("Plaintext user emails backfilled; roles and permissions synced.");
+      console.log(
+        `Plaintext user emails backfilled; roles and permissions synced. Responsibility seed ${responsibilitySeeded ? "created" : "already present"}.`,
+      );
       for (const { account, url } of links) {
         console.log(`${account.role}: ${account.businessEmail} (one-time password setup): ${url}`);
       }

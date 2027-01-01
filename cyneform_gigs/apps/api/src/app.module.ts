@@ -16,7 +16,9 @@ import { HealthController } from "./health/health.controller";
 import { LeaveModule } from "./leave/leave.module";
 import { MailModule } from "./mail/mail.module";
 import { NotificationsModule } from "./notifications/notifications.module";
+import { PartnersModule } from "./partners/partners.module";
 import { PointsModule } from "./points/points.module";
+import { QuotesModule } from "./quotes/quotes.module";
 import { RealtimeModule } from "./realtime/realtime.module";
 import { ReportsModule } from "./reports/reports.module";
 import { RewardsModule } from "./rewards/rewards.module";
@@ -39,6 +41,8 @@ import { UsersModule } from "./users/users.module";
     LeaveModule,
     NotificationsModule,
     PointsModule,
+    PartnersModule,
+    QuotesModule,
     SettingsModule,
     SourcesModule,
     GigsModule,

@@ -15,9 +15,117 @@ export type SettingDef = {
   max?: number;
   /** Numbers are whole by default. Set false to allow decimals (e.g. 0.5 points). */
   int?: boolean;
+  allowEmpty?: boolean;
 };
 
 export const SETTINGS = [
+  {
+    key: "team.enabled",
+    group: "Organisation",
+    label: "Enable team features",
+    hint: "Show staff tools and resume staff lifecycle automation",
+    type: "boolean",
+    default: false,
+  },
+  {
+    key: "finance.corpTaxBp",
+    group: "Finance",
+    label: "Corporate tax provision",
+    unit: "basis points",
+    min: 0,
+    max: 10000,
+    type: "number",
+    default: 3000,
+  },
+  {
+    key: "finance.vaultBp",
+    group: "Finance",
+    label: "Company vault reserve",
+    unit: "basis points",
+    min: 0,
+    max: 10000,
+    type: "number",
+    default: 1000,
+  },
+  {
+    key: "finance.dividendWhtBp",
+    group: "Finance",
+    label: "Dividend withholding tax",
+    unit: "basis points",
+    min: 0,
+    max: 10000,
+    type: "number",
+    default: 1000,
+  },
+  {
+    key: "finance.contractorWhtBp",
+    group: "Finance",
+    label: "Contractor withholding tax",
+    unit: "basis points",
+    min: 0,
+    max: 10000,
+    type: "number",
+    default: 500,
+  },
+  {
+    key: "finance.vatEnabled",
+    group: "Finance",
+    label: "Add VAT to client total",
+    type: "boolean",
+    default: false,
+  },
+  {
+    key: "finance.vatBp",
+    group: "Finance",
+    label: "VAT rate",
+    unit: "basis points",
+    min: 0,
+    max: 10000,
+    type: "number",
+    default: 1600,
+  },
+  { key: "finance.currency", group: "Finance", label: "Currency", type: "text", default: "KES" },
+  {
+    key: "finance.quoteValidityDays",
+    group: "Finance",
+    label: "Quote validity",
+    unit: "days",
+    min: 1,
+    max: 365,
+    type: "number",
+    default: 30,
+  },
+  {
+    key: "finance.quoteTerms",
+    group: "Finance",
+    label: "Quote terms",
+    type: "text",
+    default: "Payment terms and scope as agreed in writing. Prices exclude VAT unless stated.",
+  },
+  {
+    key: "finance.companyLegalName",
+    group: "Finance",
+    label: "Company legal name",
+    type: "text",
+    allowEmpty: true,
+    default: "",
+  },
+  {
+    key: "finance.companyAddress",
+    group: "Finance",
+    label: "Company address",
+    type: "text",
+    allowEmpty: true,
+    default: "",
+  },
+  {
+    key: "finance.companyPin",
+    group: "Finance",
+    label: "Company PIN",
+    type: "text",
+    allowEmpty: true,
+    default: "",
+  },
   // Lead harvester (spec: harvest 8:00 AM EAT, Nairobi, next 30 days, Thunderbit limits)
   {
     key: "hunt.minScoreToStore",
@@ -525,7 +633,8 @@ export type SettingKey = (typeof SETTINGS)[number]["key"];
 /** Validates one setting's value against its definition. */
 export function settingSchema(def: SettingDef): z.ZodType<SettingValue> {
   if (def.type === "boolean") return z.boolean();
-  if (def.type === "text") return z.string().trim().min(1, "Required").max(200);
+  if (def.type === "text")
+    return (def.allowEmpty ? z.string().trim() : z.string().trim().min(1, "Required")).max(200);
   const base = z
     .number({ error: "Enter a number" })
     .min(def.min ?? 0)

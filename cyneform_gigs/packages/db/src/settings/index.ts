@@ -29,3 +29,6 @@ export async function getNumber(key: SettingKey): Promise<number> {
 export async function getNumberList(key: SettingKey): Promise<number[]> {
   return [...((await getSetting(key)) as readonly number[])];
 }
+export async function isTeamEnabled(): Promise<boolean> {
+  return (await getSetting("team.enabled")) === true;
+}

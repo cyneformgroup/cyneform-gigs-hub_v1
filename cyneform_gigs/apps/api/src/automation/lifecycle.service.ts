@@ -6,6 +6,7 @@ import {
   getNumberList,
   inArray,
   isNull,
+  isTeamEnabled,
   leadClaims,
   leads,
   leaveRequests,
@@ -105,6 +106,10 @@ export class LifecycleService {
 
   // ---------- inactivity ----------
   async inactivity() {
+    if (!(await isTeamEnabled())) {
+      this.log.log("Skipped inactivity lifecycle: team.enabled is false");
+      return;
+    }
     const warn = (await getNumberList("inactivity.warn_days")) as number[];
     const freezeAt = await getNumber("inactivity.freeze_days");
     const now = new Date();
@@ -172,6 +177,10 @@ export class LifecycleService {
 
   // ---------- vault reset (CRON: 75 days without a deal) ----------
   async vault() {
+    if (!(await isTeamEnabled())) {
+      this.log.log("Skipped points vault lifecycle: team.enabled is false");
+      return;
+    }
     const resetDays = await getNumber("vault.reset_days");
     const warn = (await getNumberList("vault.warn_days")) as number[];
     const now = new Date();
@@ -270,6 +279,10 @@ export class LifecycleService {
 
   // ---------- leave ----------
   async leave() {
+    if (!(await isTeamEnabled())) {
+      this.log.log("Skipped leave reactivation lifecycle: team.enabled is false");
+      return;
+    }
     const today = eatDate(new Date());
     const onLeave = await this.db
       .select({

@@ -29,6 +29,7 @@ export * from "./compensation/schema";
 export * from "./crm/schema";
 export * from "./leads/schema";
 export * from "./notifications/schema";
+export * from "./partners/schema";
 export * from "./people/schema";
 export * from "./platform/schema";
 export * from "./points/schema";

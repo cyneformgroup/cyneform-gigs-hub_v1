@@ -21,6 +21,7 @@
       "version": "0.0.1",
       "dependencies": {
         "@cyneform/db": "workspace:*",
+        "@cyneform/finance": "workspace:*",
         "@cyneform/queue": "workspace:*",
         "@cyneform/scraper": "workspace:*",
         "@cyneform/types": "workspace:*",
@@ -64,6 +65,7 @@
       "name": "@cyneform/web",
       "version": "0.0.0",
       "dependencies": {
+        "@cyneform/finance": "workspace:*",
         "@cyneform/types": "workspace:*",
         "@cyneform/validators": "workspace:*",
         "@fontsource-variable/inter": "^5.3.1",
@@ -132,6 +134,14 @@
         "@types/bun": "^1.4.5",
         "@types/node": "^26.6.11",
         "drizzle-kit": "^0.31.11",
+        "typescript": "~7.0.2",
+      },
+    },
+    "packages/finance": {
+      "name": "@cyneform/finance",
+      "version": "1.0.0",
+      "devDependencies": {
+        "@types/bun": "^1.4.5",
         "typescript": "~7.0.2",
       },
     },
@@ -348,6 +358,8 @@
     "@cyneform/api": ["@cyneform/api@workspace:apps/api"],
 
     "@cyneform/db": ["@cyneform/db@workspace:packages/db"],
+
+    "@cyneform/finance": ["@cyneform/finance@workspace:packages/finance"],
 
     "@cyneform/queue": ["@cyneform/queue@workspace:packages/queue"],
 

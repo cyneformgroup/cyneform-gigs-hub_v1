@@ -77,15 +77,6 @@ export class TrainingController {
   play(@Param("id", ParseUUIDPipe) id: string, @CurrentUser() user: AuthUser) {
     return this.training.markPlayed(id, user);
   }
-  @RequirePermissions("training.view")
-  @Post(":id/download")
-  download(
-    @Param("id", ParseUUIDPipe) id: string,
-    @CurrentUser() user: AuthUser,
-    @Req() req: Request,
-  ) {
-    return this.training.downloadLink(id, user, clientInfo(req));
-  }
   @RequirePermissions("training.manage")
   @Delete(":id")
   @HttpCode(204)

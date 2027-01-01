@@ -4,6 +4,9 @@
     "noEmit": false,
     "outDir": "dist",
     "rootDir": "src",
+    "paths": {
+      "@cyneform/finance": ["../../packages/finance/dist/index.d.ts"]
+    },
     "declaration": false,
     "sourceMap": true,
     "incremental": false

@@ -270,6 +270,36 @@ export const PERMISSIONS = [
     description: "Handle data subject requests",
     superAdminOnly: false,
   },
+  {
+    code: "partners.view",
+    module: "partners",
+    description: "View partner responsibility points",
+    superAdminOnly: false,
+  },
+  {
+    code: "partners.manage",
+    module: "partners",
+    description: "Manage partners and responsibility schemes",
+    superAdminOnly: true,
+  },
+  {
+    code: "quotes.view",
+    module: "quotes",
+    description: "View quote ledgers",
+    superAdminOnly: false,
+  },
+  {
+    code: "quotes.manage",
+    module: "quotes",
+    description: "Create and manage quotes",
+    superAdminOnly: false,
+  },
+  {
+    code: "quotes.settings",
+    module: "quotes",
+    description: "Manage quote presets, catalog and finance rates",
+    superAdminOnly: false,
+  },
 ] as const;
 export type PermissionCode = (typeof PERMISSIONS)[number]["code"];
 
@@ -312,6 +342,11 @@ export const ROLE_DEFAULTS: Record<RoleCode, readonly PermissionCode[]> = {
     "dashboard.view",
     "privacy.self",
     "privacy.manage",
+    "partners.view",
+    "partners.manage",
+    "quotes.view",
+    "quotes.manage",
+    "quotes.settings",
   ],
   bdp: [
     "leave.request",

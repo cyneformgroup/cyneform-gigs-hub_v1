@@ -7,6 +7,7 @@ import {
   gte,
   inArray,
   isNull,
+  isTeamEnabled,
   leads,
   lt,
   lte,
@@ -47,8 +48,10 @@ export type AwardParams = {
   leadId?: string;
   crmEntryId?: string;
   note?: string;
-  /** Admin-manual awards carry an actor; event-driven awards do not. */
+  /** Actor responsible for an award. */
   actor?: AuthUser;
+  /** False only for an explicitly manual administrator award. */
+  automatic?: boolean;
   client?: ClientInfo;
 };
 
@@ -86,6 +89,10 @@ export class PointsService {
 
   /** Awards are serialized on the user's row and safe to retry from BullMQ. */
   async award(p: AwardParams): Promise<{ awarded: number; status: LedgerStatus | null }> {
+    if (p.automatic !== false && !(await isTeamEnabled())) {
+      this.log.log("Skipped automatic activity-points trigger: team.enabled is false");
+      return { awarded: 0, status: null };
+    }
     const definition = RULE_BY_KEY.get(p.ruleKey);
     if (!definition) throw badRequest("UNKNOWN_RULE", "Unknown rule.");
     const kesPerPoint = await getNumber("points.kes_per_point");

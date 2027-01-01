@@ -7,6 +7,7 @@
     "allowArbitraryExtensions": true,
     "skipLibCheck": true,
     "paths": {
+      "@cyneform/finance": ["../../packages/finance/src/index.ts"],
       "@web/*": ["./src/*"],
       "@/*": ["./src/*"]
     },

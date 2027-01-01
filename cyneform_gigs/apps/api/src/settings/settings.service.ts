@@ -34,11 +34,23 @@ export class SettingsService {
     });
   }
 
+  async teamMode(): Promise<{ enabled: boolean }> {
+    const [row] = await db
+      .select({ value: systemSettings.value })
+      .from(systemSettings)
+      .where(eq(systemSettings.key, "team.enabled"))
+      .limit(1);
+    return { enabled: row ? JSON.parse(row.value) === true : false };
+  }
+
   async update(
     input: UpdateSettingsInput,
     actor: AuthUser,
     client?: ClientInfo,
   ): Promise<SettingItem[]> {
+    if (Object.hasOwn(input.values, "team.enabled") && actor.role !== "super_admin") {
+      throw badRequest("SUPER_ADMIN_REQUIRED", "Only a Super Admin can change team mode.");
+    }
     const current = new Map((await this.list()).map((i) => [i.key, i.value] as const));
     const changes: {
       key: string;
